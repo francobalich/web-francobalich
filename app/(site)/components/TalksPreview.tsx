@@ -2,10 +2,10 @@ import Link from "next/link";
 import GlassCard from "./ui/GlassCard";
 import TalkList from "./ui/TalkList";
 import FadeIn from "./ui/FadeIn";
-import { talks } from "@/data/talks";
+import { getTalks } from "@/lib/content";
 
-export default function TalksPreview() {
-  const recent = talks.slice(0, 3);
+export default async function TalksPreview() {
+  const recent = (await getTalks()).slice(0, 3);
   const isEmpty = recent.length === 0;
 
   return (

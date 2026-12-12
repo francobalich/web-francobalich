@@ -3,10 +3,10 @@ import Image from "next/image";
 import GlassCard from "./ui/GlassCard";
 import Badge from "./ui/Badge";
 import FadeIn from "./ui/FadeIn";
-import { projects } from "@/data/projects";
+import { getProjects } from "@/lib/content";
 
-export default function ProjectsPreview() {
-  const featured = projects.filter((p) => p.featured).slice(0, 3);
+export default async function ProjectsPreview() {
+  const featured = (await getProjects()).filter((p) => p.featured).slice(0, 3);
 
   return (
     <section id="proyectos" className="py-20 md:py-24">

@@ -2,11 +2,14 @@
   "name": "my-app",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "next dev -p 4135",
     "build": "next build",
     "start": "next start -p 4135",
-    "lint": "eslint"
+    "lint": "eslint",
+    "payload": "payload",
+    "migrate": "payload migrate"
   },
   "dependencies": {
     "@aws-sdk/client-polly": "^3.1189.0",

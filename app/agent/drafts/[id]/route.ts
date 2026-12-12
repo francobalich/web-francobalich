@@ -40,6 +40,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
         ...(data.excerpt && { excerpt: data.excerpt }),
         ...(data.slug && { slug: await uniqueSlug(data.slug, id) }),
         ...(data.tags && { tags: data.tags.map((tag) => ({ tag })) }),
+        ...(data.type && { articleType: data.type }),
         ...(data.markdown && { content: (await markdownToContent(data.markdown)) as never }),
         status: "draft",
       },

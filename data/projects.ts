@@ -1,3 +1,4 @@
+/** Respaldo y carga inicial: el contenido real se edita desde el admin (ver lib/content.ts). */
 export interface Project {
   id: string;
   name: string;

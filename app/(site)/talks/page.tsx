@@ -3,7 +3,9 @@ import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import GlassCard from "../components/ui/GlassCard";
 import TalkList from "../components/ui/TalkList";
-import { talks } from "@/data/talks";
+import { getTalks } from "@/lib/content";
+
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "Charlas y Eventos - Franco Balich",
@@ -11,7 +13,8 @@ export const metadata: Metadata = {
     "Charlas, workshops y eventos en los que Franco Balich ha participado como speaker, instructor o panelista.",
 };
 
-export default function TalksPage() {
+export default async function TalksPage() {
+  const talks = await getTalks();
   const upcoming = talks.filter((t) => t.upcoming);
   const past = talks
     .filter((t) => !t.upcoming)

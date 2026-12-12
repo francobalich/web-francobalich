@@ -40,3 +40,5 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 .claude/
+# Tipos que genera el CLI de Payload (el proyecto no los usa)
+/payload-types.ts
