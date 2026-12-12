@@ -202,7 +202,7 @@ export default async function PostPage({ params }: Props) {
                 Artículos
               </Link>
 
-              <header className="mb-10">
+              <header className="mb-6">
                 {category && (
                   <p className="text-blue-400 text-sm font-medium tracking-wider uppercase mb-4">
                     {category}

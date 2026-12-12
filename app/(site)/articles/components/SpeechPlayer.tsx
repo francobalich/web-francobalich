@@ -132,53 +132,77 @@ export default function SpeechPlayer({ text, minutes }: { text: string; minutes:
   const pct = total > 1 ? (index / (total - 1)) * 100 : 0;
   const remaining = Math.max(1, Math.round((minutes * (total - index)) / total / speed));
 
-  return (
-    <div className="flex items-center gap-4 p-3 pr-4 rounded-2xl glass mb-10">
-      <button
-        type="button"
-        onClick={toggle}
-        aria-label={playing ? "Pausar" : "Escuchar el artículo"}
-        className="w-11 h-11 shrink-0 flex items-center justify-center rounded-full bg-blue-600 hover:bg-blue-500 text-white transition-colors duration-200"
-      >
-        {playing ? (
-          <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24" aria-hidden>
-            <path d="M6 5h4v14H6zM14 5h4v14h-4z" />
-          </svg>
-        ) : (
-          <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24" aria-hidden className="ml-0.5">
-            <path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.6-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14Z" />
-          </svg>
-        )}
-      </button>
+  const label = index > 0 || playing ? `Quedan ${remaining} min` : `${Math.max(1, Math.round(minutes / speed))} min`;
 
-      <div className="flex-1 min-w-0">
-        <div className="flex items-baseline justify-between gap-2 mb-1.5">
-          <span className="text-sm font-medium text-zinc-200">Escuchar el artículo</span>
-          <span className="text-xs text-zinc-500 tabular-nums">
-            {index > 0 || playing ? `Quedan ~${remaining} min` : `~${Math.max(1, Math.round(minutes / speed))} min`}
-          </span>
-        </div>
-        <input
-          type="range"
-          min={0}
-          max={Math.max(0, total - 1)}
-          step={1}
-          value={index}
-          onChange={seek}
-          aria-label="Ir a otra parte del artículo"
-          className="w-full h-1 rounded-full appearance-none cursor-pointer accent-blue-500"
-          style={{ background: `linear-gradient(to right, #3b82f6 ${pct}%, rgba(255,255,255,0.1) ${pct}%)` }}
-        />
+  return (
+    <div
+      className={`group/player mb-8 transition-colors duration-300 ${
+        playing ? "sticky top-16 z-30 -mx-4 px-4 pt-3 pb-2 bg-zinc-950/80 backdrop-blur-md" : ""
+      }`}
+    >
+      {/* Línea de progreso finita; el punto aparece al pasar el mouse */}
+      <input
+        type="range"
+        min={0}
+        max={Math.max(0, total - 1)}
+        step={1}
+        value={index}
+        onChange={seek}
+        aria-label="Ir a otra parte del artículo"
+        className="range-hairline block w-full cursor-pointer"
+        style={{
+          background: `linear-gradient(to right, #3b82f6, #22d3ee ${pct}%, rgba(255,255,255,0.08) ${pct}%)`,
+        }}
+      />
+      <div className="flex items-center gap-3 mt-2.5">
+        <button
+          type="button"
+          onClick={toggle}
+          aria-label={playing ? "Pausar" : "Escuchar el artículo"}
+          className={`relative w-8 h-8 shrink-0 flex items-center justify-center rounded-full border text-blue-300 transition-all duration-300 ${
+            playing
+              ? "border-cyan-400/60 shadow-[0_0_16px_-2px_rgba(34,211,238,0.55)]"
+              : "border-blue-400/40 hover:border-cyan-400/60 hover:shadow-[0_0_14px_-4px_rgba(34,211,238,0.5)]"
+          }`}
+        >
+          {playing ? (
+            <svg width="11" height="11" fill="currentColor" viewBox="0 0 24 24" aria-hidden>
+              <path d="M6 5h4v14H6zM14 5h4v14h-4z" />
+            </svg>
+          ) : (
+            <svg width="11" height="11" fill="currentColor" viewBox="0 0 24 24" aria-hidden className="ml-0.5">
+              <path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.6-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14Z" />
+            </svg>
+          )}
+        </button>
+
+        {/* Onda: se anima mientras lee */}
+        <span className="flex items-end gap-[2px] h-3" aria-hidden>
+          {[0, 1, 2, 3, 4].map((b) => (
+            <span
+              key={b}
+              className={`w-[2px] rounded-full bg-gradient-to-t from-blue-500 to-cyan-300 ${playing ? "eq-bar" : ""}`}
+              style={{ height: playing ? undefined : `${[40, 70, 100, 60, 35][b]}%`, animationDelay: `${b * 0.12}s`, opacity: playing ? 1 : 0.45 }}
+            />
+          ))}
+        </span>
+
+        <span className="text-[11px] font-medium uppercase tracking-[0.18em] text-zinc-400">
+          Escuchar
+          <span className="text-zinc-600"> · </span>
+          <span className="tabular-nums text-zinc-500">{label}</span>
+        </span>
+
+        <button
+          type="button"
+          onClick={cycleSpeed}
+          aria-label="Cambiar velocidad"
+          className="ml-auto text-[11px] font-medium tabular-nums tracking-wider text-zinc-500 hover:text-cyan-300 transition-colors duration-200"
+        >
+          {speed}×
+        </button>
       </div>
 
-      <button
-        type="button"
-        onClick={cycleSpeed}
-        aria-label="Cambiar velocidad"
-        className="shrink-0 px-2.5 py-1 rounded-lg text-xs font-medium text-zinc-400 hover:text-zinc-100 border border-white/10 hover:border-white/20 tabular-nums transition-colors duration-200"
-      >
-        {speed}x
-      </button>
     </div>
   );
 }
