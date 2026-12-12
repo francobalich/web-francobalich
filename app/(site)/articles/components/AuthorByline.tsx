@@ -19,7 +19,7 @@ export default function AuthorByline({ publishedAt, updatedAt, readingTime }: Au
     <div className="flex items-center gap-3">
       <Link href="/bio" className="shrink-0">
         <Image
-          src="/images/profile/franco.jpeg"
+          src="/images/profile/franco-balich-avatar.jpg"
           alt="Franco Balich"
           width={44}
           height={44}

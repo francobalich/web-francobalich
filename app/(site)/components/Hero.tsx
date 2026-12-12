@@ -77,7 +77,7 @@ export default function Hero() {
               <div className="absolute -inset-4 rounded-[2rem] glow-blue opacity-40 blur-2xl" />
               <div className="relative w-full h-full rounded-3xl border border-blue-500/20 overflow-hidden">
                 <Image
-                  src="/images/profile/franco.jpeg"
+                  src="/images/profile/franco-balich-retrato.jpg"
                   alt="Franco Balich"
                   fill
                   className="object-cover object-top"

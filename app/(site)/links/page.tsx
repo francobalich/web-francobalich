@@ -47,7 +47,7 @@ export default async function LinksPage() {
       <div className="flex flex-col items-center gap-4 mb-6">
         <div className="relative w-24 h-24 rounded-full overflow-hidden border border-blue-500/20 glow-blue">
           <Image
-            src="/images/profile/franco.jpeg"
+            src="/images/profile/franco-balich-avatar.jpg"
             alt="Franco Balich"
             fill
             className="object-cover object-top"
