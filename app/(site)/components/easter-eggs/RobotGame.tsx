@@ -299,7 +299,15 @@ export default function RobotGame({ onClose }: { onClose: () => void }) {
         }
         nextSpawn = 34 + Math.random() * 60;
       }
-      for (const t of things) t.x -= speed * dt;
+      for (const t of things) {
+        t.x -= speed * dt;
+        // Con el superpoder, los chips cercanos vuelan hacia el robot (imán).
+        if (autopilot > 0 && t.kind === "chip" && t.x > x - 4 && t.x - x < 46) {
+          const k = Math.min(1, dt * 9);
+          t.x += (x + 2 - t.x) * k;
+          t.y += (y + 2 - t.y) * k;
+        }
+      }
       things = things.filter((t) => t.x > -12);
 
       // Colisiones con un margen de un píxel, para que sea justo.
@@ -503,9 +511,7 @@ export default function RobotGame({ onClose }: { onClose: () => void }) {
           >
             {noTokens ? (
               <>
-                <span className="block text-base sm:text-lg text-zinc-100">
-                  Te quedaste sin <span className="text-red-500">tokens</span>
-                </span>
+                <span className="block text-base sm:text-lg text-red-500">Te quedaste sin tokens</span>
                 <span className="block text-sm sm:text-base text-cyan-300">¡Volvé a controlar!</span>
               </>
             ) : (
