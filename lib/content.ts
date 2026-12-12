@@ -11,6 +11,28 @@ import { projects as staticProjects, type Project } from "@/data/projects";
 type Doc = Record<string, unknown>;
 const str = (v: unknown) => (typeof v === "string" && v.trim() ? v : undefined);
 
+/** ID de un video de YouTube a partir de su link (watch, youtu.be, shorts, live, embed). */
+export function youtubeId(url?: string): string | null {
+  if (!url) return null;
+  try {
+    const u = new URL(url);
+    const host = u.hostname.replace(/^www\.|^m\./, "");
+    if (host === "youtu.be") return u.pathname.slice(1).split("/")[0] || null;
+    if (host !== "youtube.com") return null;
+    if (u.searchParams.get("v")) return u.searchParams.get("v");
+    const m = u.pathname.match(/^\/(?:shorts|live|embed)\/([\w-]{6,})/);
+    return m ? m[1] : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Miniatura de YouTube (480×360, siempre existe). Se sirve a través del optimizador de Next. */
+function youtubeThumb(videoUrl?: string): string | undefined {
+  const id = youtubeId(videoUrl);
+  return id && /^[\w-]+$/.test(id) ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : undefined;
+}
+
 /** Fecha de hoy en Argentina, como YYYY-MM-DD. */
 function todayAR(): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Argentina/Buenos_Aires" }).format(new Date());
@@ -18,6 +40,8 @@ function todayAR(): string {
 
 function toTalk(d: Doc): Talk {
   const date = String(d.date ?? "").slice(0, 10);
+  const image = d.image && typeof d.image === "object" ? (d.image as { url?: string | null }).url : null;
+  const videoUrl = str(d.videoUrl);
   return {
     id: String(d.id),
     title: String(d.title),
@@ -27,7 +51,8 @@ function toTalk(d: Doc): Talk {
     location: String(d.location ?? ""),
     eventUrl: str(d.eventUrl),
     slidesUrl: str(d.slidesUrl),
-    videoUrl: str(d.videoUrl),
+    videoUrl,
+    imageUrl: image ?? youtubeThumb(videoUrl),
     upcoming: date >= todayAR(),
   };
 }
@@ -53,11 +78,13 @@ function toProject(d: Doc): Project {
 export async function getTalks(): Promise<Talk[]> {
   try {
     const payload = await getPayloadClient();
-    const { docs } = await payload.find({ collection: "talks", sort: "-date", limit: 200, depth: 0 });
+    const { docs } = await payload.find({ collection: "talks", sort: "-date", limit: 200, depth: 1 });
     return docs.map((d) => toTalk(d as Doc));
   } catch (err) {
     console.error("[content] charlas desde el código:", (err as Error).message);
-    return [...staticTalks].sort((a, b) => b.date.localeCompare(a.date));
+    return [...staticTalks]
+      .map((t) => ({ ...t, imageUrl: t.imageUrl ?? youtubeThumb(t.videoUrl) }))
+      .sort((a, b) => b.date.localeCompare(a.date));
   }
 }
 

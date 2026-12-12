@@ -9,6 +9,8 @@ export interface Talk {
   slidesUrl?: string;
   eventUrl?: string;
   videoUrl?: string;
+  /** Imagen de la charla: la subida en el admin o la miniatura del video. */
+  imageUrl?: string;
   upcoming: boolean;
 }
 
