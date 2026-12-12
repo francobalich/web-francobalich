@@ -30,6 +30,7 @@ function FeaturedPost({ post }: { post: PostSummary }) {
           src={post.coverUrl}
           alt={post.title}
           seed={post.slug}
+          morph
           label={post.category}
           sizes="(max-width: 768px) 100vw, 600px"
           preload
@@ -72,6 +73,7 @@ function PostRow({ post }: { post: PostSummary }) {
           src={post.coverUrl}
           alt={post.title}
           seed={post.slug}
+          morph
           sizes="(max-width: 640px) 96px, 200px"
           zoomOnHover
           className="w-24 h-24 sm:w-48 sm:h-32 rounded-xl border border-white/[0.06]"

@@ -186,7 +186,7 @@ export default async function PostPage({ params }: Props) {
       />
       <ReadingProgress targetId="article-body" />
       <Navbar />
-      <main className="pt-28 pb-24">
+      <main id="contenido" className="pt-28 pb-24">
         <div className="max-w-6xl mx-auto px-6">
           <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_200px] lg:gap-12 xl:gap-16">
 
@@ -246,6 +246,7 @@ export default async function PostPage({ params }: Props) {
                   src={coverUrl}
                   alt={post.title}
                   seed={post.slug}
+                  morph
                   sizes="(max-width: 768px) 100vw, 720px"
                   preload
                   className="aspect-[16/9] rounded-2xl border border-white/[0.06] mb-8 md:mb-12"
