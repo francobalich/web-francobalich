@@ -1,10 +1,10 @@
 import Link from "next/link";
 import GlassCard from "./ui/GlassCard";
-import Badge from "./ui/Badge";
 import FadeIn from "./ui/FadeIn";
 import PostCover from "../articles/components/PostCover";
 import { getPayloadClient } from "@/lib/payload";
 import { formatDate } from "@/data/blog";
+import { toSummary, type PostSummary } from "@/lib/posts";
 
 export default async function BlogPreview() {
   const payload = await getPayloadClient();
@@ -18,7 +18,7 @@ export default async function BlogPreview() {
 
   if (posts.length === 0) {
     return (
-      <section id="articles" className="py-24">
+      <section id="articles" className="py-20 md:py-24">
         <div className="max-w-6xl mx-auto px-6">
           <FadeIn className="mb-12">
             <p className="text-blue-400 text-sm font-medium tracking-wider uppercase mb-2">
@@ -65,10 +65,12 @@ export default async function BlogPreview() {
     );
   }
 
+  const [featured, ...others] = posts.map((p) => toSummary(p));
+
   return (
-    <section id="articles" className="py-24">
+    <section id="articles" className="py-20 md:py-24">
       <div className="max-w-6xl mx-auto px-6">
-        <FadeIn className="flex items-end justify-between mb-12">
+        <FadeIn className="flex items-end justify-between mb-10">
           <div>
             <p className="text-blue-400 text-sm font-medium tracking-wider uppercase mb-2">
               Contenido
@@ -79,63 +81,89 @@ export default async function BlogPreview() {
           </div>
           <Link
             href="/articles"
-            className="hidden sm:flex items-center gap-2 text-sm text-zinc-500 hover:text-zinc-300 transition-colors duration-200"
+            className="flex items-center gap-2 text-sm text-zinc-500 hover:text-zinc-300 transition-colors duration-200"
           >
             Ver todos
-            <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden>
               <path strokeLinecap="round" strokeLinejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
             </svg>
           </Link>
         </FadeIn>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {posts.map((post, i) => {
-            const coverUrl =
-              typeof post.coverImage === "object" && post.coverImage
-                ? (post.coverImage as { url?: string }).url
-                : null;
-            const tags = (post.tags ?? []).map((t: unknown) => (t as { tag: string }).tag);
-            const publishedAt = post.publishedAt as string | null;
+        <div className="grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-6 lg:gap-10">
+          {/* Último artículo, destacado */}
+          <FadeIn>
+            <Link href={`/articles/${featured.slug}`} className="group block h-full">
+              <GlassCard className="overflow-hidden h-full flex flex-col">
+                <PostCover
+                  src={featured.coverUrl}
+                  alt={featured.title}
+                  seed={featured.slug}
+                  label={featured.category}
+                  sizes="(max-width: 1024px) 100vw, 640px"
+                  zoomOnHover
+                  className="aspect-[16/9] border-b border-white/[0.05]"
+                />
+                <div className="p-6 md:p-8 flex flex-col gap-3 flex-1">
+                  <p className="text-xs font-medium tracking-wider uppercase text-cyan-400">
+                    Último artículo
+                  </p>
+                  <h3 className="text-2xl md:text-3xl font-bold text-zinc-100 leading-tight tracking-tight group-hover:text-blue-300 transition-colors duration-200">
+                    {featured.title}
+                  </h3>
+                  {featured.excerpt && (
+                    <p className="text-base text-zinc-400 leading-relaxed line-clamp-3">{featured.excerpt}</p>
+                  )}
+                  <Meta post={featured} />
+                </div>
+              </GlassCard>
+            </Link>
+          </FadeIn>
 
-            return (
-              <FadeIn key={post.id} delay={i * 100}>
-              <Link href={`/articles/${post.slug}`} className="group h-full block">
-                <GlassCard className="overflow-hidden h-full flex flex-col">
-                  <PostCover
-                    src={coverUrl ?? null}
-                    alt={post.title}
-                    seed={post.slug}
-                    label={tags[0]}
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    zoomOnHover
-                    className="h-44 flex-shrink-0 border-b border-white/[0.05]"
-                  />
-
-                  <div className="p-6 flex flex-col gap-3 flex-1">
-                    {publishedAt && (
-                      <div className="text-xs text-zinc-600">
-                        <time dateTime={publishedAt}>{formatDate(publishedAt)}</time>
-                      </div>
-                    )}
-                    <h3 className="text-lg font-semibold text-zinc-100 group-hover:text-blue-300 transition-colors duration-200 leading-snug">
-                      {post.title}
-                    </h3>
-                    <p className="text-sm text-zinc-500 leading-relaxed flex-1">
-                      {post.excerpt}
-                    </p>
-                    <div className="flex flex-wrap gap-1.5">
-                      {tags.map((tag: string) => (
-                        <Badge key={tag}>{tag}</Badge>
-                      ))}
+          {/* Anteriores, en filas compactas */}
+          {others.length > 0 && (
+            <ul className="flex flex-col">
+              {others.map((post, i) => (
+                <li key={post.slug}>
+                <FadeIn delay={(i + 1) * 100}>
+                  <Link
+                    href={`/articles/${post.slug}`}
+                    className={`group grid grid-cols-[1fr_auto] gap-5 items-center py-6 ${
+                      i < others.length - 1 ? "border-b border-white/[0.06]" : ""
+                    } ${i === 0 ? "lg:pt-0" : ""}`}
+                  >
+                    <div className="min-w-0 flex flex-col gap-2">
+                      <Meta post={post} />
+                      <h3 className="text-lg font-semibold text-zinc-100 leading-snug group-hover:text-blue-300 transition-colors duration-200 line-clamp-3">
+                        {post.title}
+                      </h3>
                     </div>
-                  </div>
-                </GlassCard>
-              </Link>
-              </FadeIn>
-            );
-          })}
+                    <PostCover
+                      src={post.coverUrl}
+                      alt={post.title}
+                      seed={post.slug}
+                      sizes="128px"
+                      zoomOnHover
+                      className="w-24 h-24 sm:w-32 sm:h-24 rounded-xl border border-white/[0.06]"
+                    />
+                  </Link>
+                </FadeIn>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </div>
     </section>
+  );
+}
+
+function Meta({ post }: { post: PostSummary }) {
+  return (
+    <div className="flex flex-wrap items-center gap-x-2 text-xs text-zinc-500">
+      {post.publishedAt && <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>}
+      {post.publishedAt && <span aria-hidden>·</span>}
+      <span>{post.readingTime} min de lectura</span>
+    </div>
   );
 }

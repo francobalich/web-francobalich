@@ -9,7 +9,7 @@ export default function ProjectsPreview() {
   const featured = projects.filter((p) => p.featured).slice(0, 3);
 
   return (
-    <section id="proyectos" className="py-24">
+    <section id="proyectos" className="py-20 md:py-24">
       <div className="max-w-6xl mx-auto px-6">
 
         {/* Header */}

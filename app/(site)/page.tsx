@@ -29,9 +29,9 @@ export default function Home() {
       <Navbar />
       <main>
         <Hero />
-        <ProjectsPreview />
-        <TalksPreview />
         <BlogPreview />
+        <TalksPreview />
+        <ProjectsPreview />
       </main>
       <Footer />
     </>

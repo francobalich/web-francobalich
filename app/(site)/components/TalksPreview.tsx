@@ -9,7 +9,7 @@ export default function TalksPreview() {
   const isEmpty = recent.length === 0;
 
   return (
-    <section id="charlas" className="py-24">
+    <section id="charlas" className="py-20 md:py-24">
       <div className="max-w-6xl mx-auto px-6">
 
         {/* Header */}
