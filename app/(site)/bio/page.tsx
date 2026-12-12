@@ -161,7 +161,7 @@ export default function BioPage() {
               </a>
             </div>
             <p className="text-zinc-500 text-sm -mt-4 mb-8">
-              Alta resolución, de uso libre en medios y eventos con crédito: Mel Fotografía.
+              Alta resolución, de uso libre en medios y eventos.
               El kit incluye las fotos y la bio corta y completa en .txt.
             </p>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
