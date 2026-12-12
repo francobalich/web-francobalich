@@ -21,6 +21,17 @@ const icons = {
       <path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714z" />
     </svg>
   ),
+  x: (
+    <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24" aria-hidden>
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+    </svg>
+  ),
+  aws: (
+    <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.6} aria-hidden>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M6.5 19.5a5 5 0 0 1-.6-9.96A6.5 6.5 0 0 1 18.4 8.1 4.75 4.75 0 0 1 17.75 19.5H6.5Z" />
+      <path strokeLinecap="round" strokeLinejoin="round" d="m9.5 13.5 2 2 3.5-4" />
+    </svg>
+  ),
 };
 
 interface SocialLinksProps {

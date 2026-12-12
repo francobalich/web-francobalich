@@ -10,6 +10,7 @@ import AuthorByline from "../components/AuthorByline";
 import AuthorCard from "../components/AuthorCard";
 import ReadingProgress from "../components/ReadingProgress";
 import { getCoverUrl, getTags, readingTime } from "@/lib/posts";
+import { socials } from "@/data/social";
 import { getPayloadClient } from "@/lib/payload";
 import { formatDate } from "@/data/blog";
 import { convertLexicalToHTML } from "@payloadcms/richtext-lexical/html";
@@ -150,11 +151,7 @@ export default async function PostPage({ params }: Props) {
       "@type": "Person",
       name: "Franco Balich",
       url: "https://francobalich.com",
-      sameAs: [
-        "https://linkedin.com/in/francobalich",
-        "https://github.com/francobalich",
-        "https://twitter.com/francobalich",
-      ],
+      sameAs: socials.map((s) => s.href),
     },
     publisher: {
       "@type": "Person",
