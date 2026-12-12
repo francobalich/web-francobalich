@@ -1,4 +1,5 @@
 import { getPayloadClient } from "@/lib/payload";
+import { articleTypeLabel } from "@/lib/articleTypes";
 
 export const revalidate = 3600;
 
@@ -16,14 +17,17 @@ export async function GET() {
     sort: "-publishedAt",
     limit: 30,
     depth: 0,
-    select: { title: true, slug: true, excerpt: true, publishedAt: true, createdAt: true, tags: true },
+    select: { title: true, slug: true, excerpt: true, publishedAt: true, createdAt: true, tags: true, articleType: true },
   });
 
   const items = docs
     .map((p) => {
       const date = new Date((p.publishedAt as string | null) ?? (p.createdAt as string));
       const url = `${BASE}/articles/${p.slug}`;
-      const tags = ((p.tags ?? []) as { tag: string }[]).map((t) => `<category>${xml(t.tag)}</category>`).join("");
+      const type = articleTypeLabel(p.articleType);
+      const tags = [...(type ? [type] : []), ...((p.tags ?? []) as { tag: string }[]).map((t) => t.tag)]
+        .map((t) => `<category>${xml(t)}</category>`)
+        .join("");
       return `<item><title>${xml(String(p.title))}</title><link>${url}</link><guid isPermaLink="true">${url}</guid><pubDate>${date.toUTCString()}</pubDate><description>${xml(String(p.excerpt ?? ""))}</description>${tags}</item>`;
     })
     .join("");

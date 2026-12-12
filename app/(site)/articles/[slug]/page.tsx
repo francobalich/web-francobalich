@@ -17,6 +17,7 @@ import TranslateButton from "../components/TranslateButton";
 import { buildSpeechText, getArticleAudio } from "@/lib/audio";
 import { getViews, VIEWS_DISPLAY_THRESHOLD } from "@/lib/views";
 import { getCoverUrl, getTags, postDate, readingTime } from "@/lib/posts";
+import { articleTypeLabel } from "@/lib/articleTypes";
 import { socials } from "@/data/social";
 import { getPayloadClient } from "@/lib/payload";
 import { formatDate } from "@/data/blog";
@@ -108,7 +109,7 @@ export default async function PostPage({ params }: Props) {
 
   const coverUrl = getCoverUrl(post);
   const tags = getTags(post);
-  const category = tags[0] ?? null;
+  const category = articleTypeLabel(post.articleType) ?? tags[0] ?? null;
   const publishedAt = postDate(post);
   const minutes = readingTime(post.content);
   const [views, audio] = await Promise.all([

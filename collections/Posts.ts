@@ -2,6 +2,7 @@ import type { CollectionConfig } from "payload";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
 import { revalidatePath } from "next/cache";
 import { generateArticleAudio } from "../lib/audio";
+import { ARTICLE_TYPES } from "../lib/articleTypes";
 
 export const Posts: CollectionConfig = {
   slug: "posts",
@@ -81,6 +82,13 @@ export const Posts: CollectionConfig = {
       type: "richText",
       editor: lexicalEditor({}),
       required: true,
+    },
+    {
+      name: "articleType",
+      label: "Tipo de artículo",
+      type: "select",
+      options: ARTICLE_TYPES.map(({ value, label }) => ({ value, label })),
+      admin: { description: "Se usa para filtrar en /articles y como etiqueta del artículo." },
     },
     {
       name: "status",

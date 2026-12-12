@@ -1,5 +1,6 @@
 import { convertMarkdownToLexical, editorConfigFactory } from "@payloadcms/richtext-lexical";
 import { getPayloadClient } from "@/lib/payload";
+import { ARTICLE_TYPES, isArticleType, type ArticleType } from "@/lib/articleTypes";
 
 /** Campos que un agente puede mandar. El estado nunca se acepta: siempre queda en borrador. */
 export interface DraftInput {
@@ -8,6 +9,7 @@ export interface DraftInput {
   markdown?: unknown;
   tags?: unknown;
   slug?: unknown;
+  type?: unknown;
 }
 
 export interface CleanDraft {
@@ -16,6 +18,7 @@ export interface CleanDraft {
   markdown?: string;
   tags?: string[];
   slug?: string;
+  type?: ArticleType;
 }
 
 const LIMITS = { title: 200, excerpt: 500, markdown: 150_000, tags: 10, tag: 40 };
@@ -47,6 +50,11 @@ export function cleanDraft(input: DraftInput, requireAll: boolean): { data?: Cle
       const s = slugify(String(input.slug));
       if (!s) throw new Error('"slug" no es válido');
       data.slug = s;
+    }
+    if (input.type !== undefined) {
+      if (!isArticleType(input.type))
+        throw new Error(`"type" tiene que ser uno de: ${ARTICLE_TYPES.map((t) => t.value).join(", ")}`);
+      data.type = input.type;
     }
     if (input.tags !== undefined) {
       if (!Array.isArray(input.tags) || input.tags.length > LIMITS.tags)

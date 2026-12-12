@@ -4,7 +4,9 @@ import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import GlassCard from "../components/ui/GlassCard";
 import Badge from "../components/ui/Badge";
-import { projects } from "@/data/projects";
+import { getProjects } from "@/lib/content";
+
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "Proyectos - Franco Balich",
@@ -35,7 +37,8 @@ const ExternalIcon = () => (
   </svg>
 );
 
-export default function ProjectsPage() {
+export default async function ProjectsPage() {
+  const projects = await getProjects();
   return (
     <>
       <Navbar />

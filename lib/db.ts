@@ -3,7 +3,11 @@ import type { Payload } from "payload";
 
 /**
  * Tablas propias del sitio, fuera del esquema de Payload: se crean solas la primera vez
- * (el adapter usa push: false y no hay migraciones), y Payload nunca las toca.
+ * y Payload nunca las toca (sus migraciones solo cubren las colecciones).
+ *
+ * Seguridad por filas (RLS) activada y sin políticas, igual que las tablas de Payload:
+ * la API pública de Supabase no puede leerlas ni escribirlas; el sitio sí, porque se
+ * conecta como dueño de las tablas.
  */
 const TABLES = `
   CREATE TABLE IF NOT EXISTS article_views (
@@ -39,6 +43,11 @@ const TABLES = `
     key_id integer NOT NULL,
     created_at timestamptz NOT NULL DEFAULT now()
   );
+  ALTER TABLE article_views ENABLE ROW LEVEL SECURITY;
+  ALTER TABLE article_audio ENABLE ROW LEVEL SECURITY;
+  ALTER TABLE article_views_daily ENABLE ROW LEVEL SECURITY;
+  ALTER TABLE agent_keys ENABLE ROW LEVEL SECURITY;
+  ALTER TABLE agent_drafts ENABLE ROW LEVEL SECURITY;
 `;
 
 /** Día calendario en Argentina, para agrupar las vistas por día. */

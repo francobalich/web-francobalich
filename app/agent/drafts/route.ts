@@ -57,6 +57,7 @@ export async function POST(request: Request) {
         slug,
         excerpt: data.excerpt!,
         tags: (data.tags ?? []).map((tag) => ({ tag })),
+        ...(data.type && { articleType: data.type }),
         content: content as never,
         status: "draft",
       },
