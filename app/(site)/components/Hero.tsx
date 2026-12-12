@@ -75,7 +75,7 @@ export default function Hero() {
           <FadeIn instant delay={300} className="flex items-stretch justify-center lg:justify-end">
             <div className="relative w-64 h-80 sm:w-80 sm:h-96 lg:h-auto lg:w-96 lg:min-h-80">
               <div className="absolute -inset-4 rounded-[2rem] glow-blue opacity-40 blur-2xl" />
-              <div className="relative w-full h-full rounded-3xl border border-blue-500/20 overflow-hidden">
+              <div className="absolute inset-0 rounded-3xl border border-blue-500/20 overflow-hidden">
                 <Image
                   src="/images/profile/franco-balich-retrato.jpg"
                   alt="Franco Balich"

@@ -106,7 +106,7 @@ export default function BioPage() {
 
             <div className="order-1 md:order-2 relative w-56 md:w-full aspect-[3/4] mx-auto">
               <div className="absolute -inset-3 rounded-[2rem] glow-blue opacity-30 blur-2xl" />
-              <div className="relative h-full rounded-3xl border border-blue-500/20 overflow-hidden">
+              <div className="absolute inset-0 rounded-3xl border border-blue-500/20 overflow-hidden">
                 <Image
                   src="/images/profile/franco-balich-retrato.jpg"
                   alt="Franco Balich - foto oficial"
