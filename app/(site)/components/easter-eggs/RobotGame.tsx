@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Chiptune } from "./chiptune";
 
 /*
@@ -169,6 +170,26 @@ export default function RobotGame({ onClose }: { onClose: () => void }) {
   const mutedRef = useRef(muted);
   const audio = useRef<Chiptune | null>(null);
 
+  // Modo agrandado: el juego se muestra como una ventana grande sobre la página.
+  // Se renderiza en un nodo propio que se mueve entre la caja de la foto y el body:
+  // así no se reinicia la partida y no lo afectan los transforms de las animaciones.
+  const [fs, setFs] = useState(false);
+  const fsRef = useRef(false);
+  const slot = useRef<HTMLDivElement>(null);
+  const [host] = useState(() => document.createElement("div"));
+  useLayoutEffect(() => {
+    fsRef.current = fs;
+    (fs ? document.body : slot.current)?.appendChild(host);
+    document.documentElement.style.overflow = fs ? "hidden" : "";
+  }, [fs, host]);
+  useEffect(
+    () => () => {
+      host.remove();
+      document.documentElement.style.overflow = "";
+    },
+    [host],
+  );
+
   const toggleMute = () => {
     const m = !mutedRef.current;
     mutedRef.current = m;
@@ -184,11 +205,16 @@ export default function RobotGame({ onClose }: { onClose: () => void }) {
     let best0 = readBest();
 
     // Resolución lógica: 120 px de ancho, el alto según la caja (la foto era vertical).
-    const W = 120;
+    // Resolución lógica: al menos 120 × 150 px "de juego", escalados sin deformar.
+    // En pantalla ancha se ve más pista; en una alta, más cielo.
+    let W = 120;
     let H = 150;
     const resize = () => {
       const r = box.getBoundingClientRect();
-      H = Math.max(90, Math.round((W * r.height) / Math.max(1, r.width)));
+      if (!r.width || !r.height) return;
+      const scale = Math.min(r.width / 120, r.height / 150);
+      W = Math.round(r.width / scale);
+      H = Math.round(r.height / scale);
       el.width = W;
       el.height = H;
     };
@@ -438,6 +464,9 @@ export default function RobotGame({ onClose }: { onClose: () => void }) {
       frame++;
       update(dt);
       updateSky(dt);
+      // Si cambió el tamaño (al agrandar o achicar), el robot y los bugs siguen pegados al piso.
+      if (onGround) y = ground() - ROBOT_A.length;
+      for (const t of things) if (t.kind === "bug") t.y = ground() - BUG.length;
       draw();
       raf = requestAnimationFrame(loop);
     };
@@ -451,7 +480,8 @@ export default function RobotGame({ onClose }: { onClose: () => void }) {
     document.addEventListener("visibilitychange", onVisibility);
 
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") return onClose();
+      if (e.key === "Escape") return fsRef.current ? setFs(false) : onClose();
+      if (e.key.toLowerCase() === "f" && !e.metaKey && !e.ctrlKey) return setFs((v) => !v);
       if (e.key === " " || e.key === "ArrowUp" || e.key.toLowerCase() === "w") {
         e.preventDefault(); // que la barra espaciadora no baje la página
         jump();
@@ -470,21 +500,35 @@ export default function RobotGame({ onClose }: { onClose: () => void }) {
   }, [onClose]);
 
   return (
+    <div ref={slot} className="absolute inset-0">
+      {createPortal(
+        <div
+          className={
+            fs
+              ? "fixed inset-0 z-[100] flex items-center justify-center bg-zinc-950/80 backdrop-blur-sm p-3 sm:p-8"
+              : "absolute inset-0"
+          }
+          onPointerDown={(e) => { if (e.target === e.currentTarget) setFs(false); }}
+        >
     <div
       ref={wrap}
-      className="absolute inset-0 select-none touch-manipulation font-mono"
+      className={`${
+        fs
+          ? "relative w-full max-w-5xl h-full max-h-[720px] rounded-2xl overflow-hidden border border-cyan-400/30 bg-zinc-950 shadow-2xl"
+          : "absolute inset-0"
+      } select-none touch-manipulation font-mono`}
       onPointerDown={(e) => {
         if ((e.target as HTMLElement).closest("button")) return;
         e.preventDefault();
         input.current();
       }}
       role="application"
-      aria-label="Juego Robot Runner. Saltá con espacio, flecha arriba o tocando la pantalla. Escape para salir."
+      aria-label="Juego Robot Runner. Saltá con espacio, flecha arriba o tocando la pantalla. F para agrandar, Escape para salir."
     >
       <canvas ref={canvas} className="w-full h-full [image-rendering:pixelated]" />
 
       {/* HUD */}
-      <div className="absolute top-3 left-3 right-20 flex justify-between text-[11px] tracking-widest text-cyan-300 pointer-events-none">
+      <div className="absolute top-3 left-3 right-28 flex justify-between text-[11px] tracking-widest text-cyan-300 pointer-events-none">
         <span>PTS {String(score).padStart(4, "0")}</span>
         {tokens > 0 && (
           <span className="flex items-center gap-1.5 text-cyan-200">
@@ -507,17 +551,21 @@ export default function RobotGame({ onClose }: { onClose: () => void }) {
           <p
             key={noTokens ? "sin" : "on"}
             role="status"
-            className="fade-up rounded-xl bg-zinc-950/85 border border-white/10 px-4 py-3 text-center font-bold leading-snug shadow-lg"
+            className={`fade-up rounded-2xl bg-zinc-950 border-2 px-5 py-4 text-center font-bold leading-tight ${
+              noTokens
+                ? "border-red-500 shadow-[0_0_32px_rgba(239,68,68,0.45)]"
+                : "border-cyan-400 shadow-[0_0_32px_rgba(34,211,238,0.45)]"
+            }`}
           >
             {noTokens ? (
               <>
-                <span className="block text-base sm:text-lg text-red-500">Te quedaste sin tokens</span>
-                <span className="block text-sm sm:text-base text-cyan-300">¡Volvé a controlar!</span>
+                <span className="block text-xl sm:text-2xl text-red-500">Te quedaste sin tokens</span>
+                <span className="block mt-1 text-base sm:text-lg text-zinc-100">¡Volvé a controlar!</span>
               </>
             ) : (
               <>
-                <span className="block text-base sm:text-lg text-cyan-300">¡SUPERPODER IA!</span>
-                <span className="block text-xs sm:text-sm font-medium text-zinc-300">
+                <span className="block text-xl sm:text-2xl text-cyan-300">¡SUPERPODER IA!</span>
+                <span className="block mt-1 text-sm sm:text-base font-medium text-zinc-200">
                   Invencible y en piloto automático por {AUTOPILOT} segundos
                 </span>
               </>
@@ -525,6 +573,21 @@ export default function RobotGame({ onClose }: { onClose: () => void }) {
           </p>
         </div>
       )}
+      <button
+        type="button"
+        onClick={() => setFs((v) => !v)}
+        aria-label={fs ? "Achicar el juego" : "Agrandar el juego"}
+        aria-pressed={fs}
+        className="absolute top-2 right-20 w-8 h-8 rounded-lg bg-zinc-900/80 border border-white/10 text-zinc-300 hover:text-white flex items-center justify-center"
+      >
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
+          {fs ? (
+            <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" />
+          ) : (
+            <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+          )}
+        </svg>
+      </button>
       <button
         type="button"
         onClick={toggleMute}
@@ -559,6 +622,10 @@ export default function RobotGame({ onClose }: { onClose: () => void }) {
                 : "Tocá o apretá espacio para reintentar."}
           </p>
         </div>
+      )}
+    </div>,
+        </div>,
+        host,
       )}
     </div>
   );
