@@ -81,7 +81,7 @@ export default function Hero() {
                   alt="Franco Balich"
                   fill
                   className="object-cover object-top"
-                  priority
+                  preload
                   sizes="(max-width: 640px) 256px, (max-width: 1024px) 320px, 384px"
                 />
                 <div className="absolute bottom-0 left-0 right-0 h-1/3 bg-gradient-to-t from-zinc-950/60 to-transparent" />

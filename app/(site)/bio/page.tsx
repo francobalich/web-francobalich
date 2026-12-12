@@ -113,7 +113,7 @@ export default function BioPage() {
                   fill
                   className="object-cover object-top"
                   sizes="(max-width: 768px) 224px, 300px"
-                  priority
+                  preload
                 />
               </div>
             </div>
