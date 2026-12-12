@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Chiptune } from "./chiptune";
 
 /*
  * "Robot Runner": un robotito salta bugs y junta chips. Se descarga solo cuando
@@ -9,6 +10,9 @@ import { useEffect, useRef, useState } from "react";
  */
 
 const BEST_KEY = "fb-robot-best";
+const MUTE_KEY = "fb-robot-muted";
+const JUMP_BUFFER = 0.15; // s: un toque poco antes de aterrizar igual salta
+const COYOTE = 0.08; // s: margen para saltar justo después de dejar el piso
 
 // Sprites: cada carácter es un píxel ("." transparente).
 const ROBOT_A = [
@@ -42,6 +46,17 @@ const CHIP = [
   "ggggggg",
   ".g.g.g.",
 ];
+// Chip de IA: power-up que activa el autopiloto unos segundos.
+const AI_CHIP = [
+  ".c.c.c.",
+  "ccccccc",
+  ".cwwwc.",
+  "ccwywcc",
+  ".cwwwc.",
+  "ccccccc",
+  ".c.c.c.",
+];
+const AUTOPILOT = 2; // segundos de superpoder
 const COLORS: Record<string, string> = {
   b: "#60a5fa", // cuerpo
   d: "#1d4ed8", // sombra
@@ -54,7 +69,7 @@ const COLORS: Record<string, string> = {
 };
 
 type Sprite = string[];
-interface Thing { x: number; y: number; kind: "bug" | "chip" }
+interface Thing { x: number; y: number; kind: "bug" | "chip" | "ai" }
 
 function drawSprite(ctx: CanvasRenderingContext2D, s: Sprite, x: number, y: number) {
   for (let r = 0; r < s.length; r++) {
@@ -73,6 +88,14 @@ const hit = (ax: number, ay: number, aw: number, ah: number, bx: number, by: num
 
 type Phase = "ready" | "playing" | "over";
 
+function readMuted(): boolean {
+  try {
+    return localStorage.getItem(MUTE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
 function readBest(): number {
   try {
     return Number(localStorage.getItem(BEST_KEY)) || 0;
@@ -86,9 +109,23 @@ export default function RobotGame({ onClose }: { onClose: () => void }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [phase, setPhase] = useState<Phase>("ready");
   const [score, setScore] = useState(0);
+  // Tokens de IA que quedan, de 0 a 10 (para la barra del HUD), y el aviso al terminarse.
+  const [tokens, setTokens] = useState(0);
+  const [noTokens, setNoTokens] = useState(false);
   // El componente solo corre en el navegador (ssr: false), así que localStorage está disponible.
   const [best, setBest] = useState(readBest);
   const input = useRef<() => void>(() => {});
+  const [muted, setMuted] = useState(readMuted);
+  const mutedRef = useRef(muted);
+  const audio = useRef<Chiptune | null>(null);
+
+  const toggleMute = () => {
+    const m = !mutedRef.current;
+    mutedRef.current = m;
+    setMuted(m);
+    audio.current?.setMuted(m);
+    try { localStorage.setItem(MUTE_KEY, m ? "1" : "0"); } catch {}
+  };
 
   useEffect(() => {
     const el = canvas.current!;
@@ -113,6 +150,10 @@ export default function RobotGame({ onClose }: { onClose: () => void }) {
     let state: Phase = "ready";
     const x = 14;
     let y = 0, vy = 0, onGround = true;
+    let jumpBuffer = 0, coyote = 0;
+    let autopilot = 0, shownAuto = 0;
+    // El audio se crea con el primer toque (los navegadores lo exigen así).
+    const sound = () => (audio.current ??= new Chiptune(mutedRef.current));
     let speed = 0, dist = 0, chips = 0, frame = 0;
     let things: Thing[] = [];
     let shownScore = 0;
@@ -121,7 +162,8 @@ export default function RobotGame({ onClose }: { onClose: () => void }) {
     const ground = () => H - 18;
 
     const reset = () => {
-      y = ground() - ROBOT_A.length; vy = 0; onGround = true;
+      y = ground() - ROBOT_A.length; vy = 0; onGround = true; jumpBuffer = 0; coyote = 0;
+      autopilot = 0; shownAuto = 0; setTokens(0); setNoTokens(false);
       speed = 55; dist = 0; chips = 0; things = []; nextSpawn = 40;
       shownScore = 0;
       setScore(0);
@@ -130,15 +172,27 @@ export default function RobotGame({ onClose }: { onClose: () => void }) {
 
     const total = () => Math.floor(dist / 6) + chips * 10;
 
+    // Salta si puede; si no, el pedido queda guardado un instante (ver JUMP_BUFFER).
+    const tryJump = () => {
+      if (jumpBuffer > 0 && (onGround || coyote > 0)) {
+        vy = -118; onGround = false; coyote = 0; jumpBuffer = 0;
+        sound().jump();
+      }
+    };
+
     const jump = () => {
-      if (state === "ready") { state = "playing"; setPhase("playing"); }
-      if (state === "over") { reset(); state = "playing"; setPhase("playing"); return; }
-      if (onGround) { vy = -118; onGround = false; }
+      const a = sound();
+      if (state === "ready") { state = "playing"; setPhase("playing"); a.start(); }
+      if (state === "over") { reset(); state = "playing"; setPhase("playing"); a.start(); return; }
+      jumpBuffer = JUMP_BUFFER;
+      tryJump();
     };
     input.current = jump;
 
     const gameOver = () => {
       state = "over";
+      audio.current?.stop();
+      audio.current?.hit();
       const s = total();
       if (s > best0) {
         best0 = s;
@@ -156,14 +210,35 @@ export default function RobotGame({ onClose }: { onClose: () => void }) {
       vy += 340 * dt;
       y += vy * dt;
       const floor = ground() - ROBOT_A.length;
-      if (y >= floor) { y = floor; vy = 0; onGround = true; }
+      // Autopiloto: salta solo cuando un bug está a ~0,2 s (queda en el aire al cruzarlo).
+      if (autopilot > 0) {
+        autopilot -= dt;
+        const next = things.find((t) => t.kind === "bug" && t.x + 1 >= x + 2);
+        const gap = next ? next.x + 1 - (x + 9) : Infinity;
+        if (onGround && gap <= speed * 0.2 && gap > 0) jumpBuffer = JUMP_BUFFER;
+        const left = Math.max(0, Math.ceil((autopilot / AUTOPILOT) * 10));
+        if (left !== shownAuto) setTokens((shownAuto = left));
+        if (autopilot <= 0) {
+          setNoTokens(true);
+          audio.current?.outOfTokens();
+          window.setTimeout(() => setNoTokens(false), 1600);
+        }
+      }
+      jumpBuffer -= dt;
+      if (y >= floor) { y = floor; vy = 0; onGround = true; coyote = COYOTE; }
+      else { onGround = false; coyote -= dt; }
+      tryJump(); // si tocaste justo antes de aterrizar, salta ahora
 
       nextSpawn -= speed * dt;
       if (nextSpawn <= 0) {
         const lastX = things.length ? things[things.length - 1].x : 0;
         if (W + 10 - lastX > 26) {
           if (Math.random() < 0.62) things.push({ x: W + 4, y: ground() - BUG.length, kind: "bug" });
-          else things.push({ x: W + 4, y: ground() - 14 - Math.random() * 26, kind: "chip" });
+          else things.push({
+            x: W + 4,
+            y: ground() - 14 - Math.random() * 26,
+            kind: autopilot <= 0 && !things.some((t) => t.kind === "ai") && Math.random() < 0.18 ? "ai" : "chip",
+          });
         }
         nextSpawn = 34 + Math.random() * 60;
       }
@@ -173,8 +248,15 @@ export default function RobotGame({ onClose }: { onClose: () => void }) {
       // Colisiones con un margen de un píxel, para que sea justo.
       for (const t of things) {
         if (t.kind === "bug" && hit(x + 2, y + 2, 7, 9, t.x + 1, t.y + 1, 6, 5)) return gameOver();
+        if (t.kind === "ai" && hit(x + 1, y, 9, 11, t.x, t.y, 7, 7)) {
+          autopilot = AUTOPILOT;
+          setNoTokens(false);
+          audio.current?.powerUp();
+          t.x = -100;
+        }
         if (t.kind === "chip" && hit(x + 1, y, 9, 11, t.x, t.y, 7, 7)) {
           chips++;
+          audio.current?.chip();
           t.x = -100;
         }
       }
@@ -200,7 +282,15 @@ export default function RobotGame({ onClose }: { onClose: () => void }) {
         ctx.fillRect(i, g + 4, 6, 1);
         ctx.fillRect(i + 3, g + 9, 1, 1);
       }
-      for (const t of things) drawSprite(ctx, t.kind === "bug" ? BUG : CHIP, t.x, t.y);
+      for (const t of things) {
+        if (t.kind === "ai" && Math.floor(frame / 8) % 2) continue; // titila
+        drawSprite(ctx, t.kind === "bug" ? BUG : t.kind === "ai" ? AI_CHIP : CHIP, t.x, t.y);
+      }
+      // Con autopiloto, un halo cian alrededor del robot
+      if (autopilot > 0) {
+        ctx.fillStyle = "rgba(34,211,238,0.18)";
+        ctx.fillRect(Math.round(x) - 2, Math.round(y) - 2, 14, 15);
+      }
       const legs = state === "playing" && onGround && Math.floor(frame / 6) % 2 === 1;
       drawSprite(ctx, legs ? ROBOT_B : ROBOT_A, x, y);
     };
@@ -219,8 +309,8 @@ export default function RobotGame({ onClose }: { onClose: () => void }) {
 
     // Pausa al cambiar de pestaña (no gasta batería) y retoma sin saltos de tiempo.
     const onVisibility = () => {
-      if (document.hidden) cancelAnimationFrame(raf);
-      else { last = performance.now(); raf = requestAnimationFrame(loop); }
+      if (document.hidden) { cancelAnimationFrame(raf); audio.current?.suspend(); }
+      else { last = performance.now(); raf = requestAnimationFrame(loop); audio.current?.resume(); }
     };
     document.addEventListener("visibilitychange", onVisibility);
 
@@ -235,6 +325,8 @@ export default function RobotGame({ onClose }: { onClose: () => void }) {
 
     return () => {
       cancelAnimationFrame(raf);
+      audio.current?.close();
+      audio.current = null;
       ro.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("keydown", onKey);
@@ -256,10 +348,39 @@ export default function RobotGame({ onClose }: { onClose: () => void }) {
       <canvas ref={canvas} className="w-full h-full [image-rendering:pixelated]" />
 
       {/* HUD */}
-      <div className="absolute top-3 left-3 right-12 flex justify-between text-[11px] tracking-widest text-cyan-300 pointer-events-none">
+      <div className="absolute top-3 left-3 right-20 flex justify-between text-[11px] tracking-widest text-cyan-300 pointer-events-none">
         <span>PTS {String(score).padStart(4, "0")}</span>
+        {tokens > 0 && (
+          <span className="flex items-center gap-1.5 text-cyan-200">
+            IA
+            <span className="flex gap-px" aria-hidden>
+              {Array.from({ length: 10 }, (_, i) => (
+                <span key={i} className={`w-1 h-2.5 ${i < tokens ? "bg-cyan-300" : "bg-zinc-700"}`} />
+              ))}
+            </span>
+          </span>
+        )}
         <span className="text-zinc-500">REC {String(best).padStart(4, "0")}</span>
       </div>
+      {noTokens && (
+        <p
+          role="status"
+          className="absolute top-10 inset-x-3 text-center text-[10px] leading-snug text-amber-300 pointer-events-none fade-up"
+        >
+          Te quedaste sin tokens.
+          <br />
+          ¡Volvé a controlar!
+        </p>
+      )}
+      <button
+        type="button"
+        onClick={toggleMute}
+        aria-label={muted ? "Activar el sonido" : "Silenciar"}
+        aria-pressed={muted}
+        className="absolute top-2 right-11 w-8 h-8 rounded-lg bg-zinc-900/80 border border-white/10 text-zinc-300 hover:text-white text-sm"
+      >
+        {muted ? "🔇" : "🔊"}
+      </button>
       <button
         type="button"
         onClick={onClose}
@@ -279,7 +400,7 @@ export default function RobotGame({ onClose }: { onClose: () => void }) {
           </p>
           <p className="text-zinc-400 text-xs leading-relaxed whitespace-pre-line">
             {phase === "ready"
-              ? "Saltá los bugs y juntá chips.\nEspacio, ↑ o tocá para jugar."
+              ? "Saltá los bugs y juntá chips.\nEl chip de IA titila: te da un superpoder.\nEspacio, ↑ o tocá para jugar."
               : score >= best && score > 0
                 ? "¡Nuevo récord! Tocá para reintentar."
                 : "Tocá o apretá espacio para reintentar."}
