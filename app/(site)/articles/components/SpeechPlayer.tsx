@@ -51,6 +51,7 @@ export default function SpeechPlayer({ text, minutes }: { text: string; minutes:
   const voiceRef = useRef<SpeechSynthesisVoice | null>(null);
   const playingRef = useRef(false);
   const speedRef = useRef(1);
+  const genRef = useRef(0);
 
   const sentences = useMemo(() => splitSentences(text), [text]);
   const total = sentences.length;
@@ -71,26 +72,35 @@ export default function SpeechPlayer({ text, minutes }: { text: string; minutes:
     };
   }, []);
 
-  /** Lee desde la oración `from`; cada oración encadena la siguiente al terminar. */
+  /**
+   * Lee desde la oración `from`; cada oración encadena la siguiente al terminar.
+   * Cada lectura lleva un número: así los eventos de una lectura cancelada se ignoran
+   * (Safari dispara `onend`, no `onerror`, al cancelar, y eso pisaba la lectura nueva).
+   */
   const speakFrom = useCallback(function speakFrom(from: number) {
     const synth = window.speechSynthesis;
-    synth.cancel();
+    const gen = ++genRef.current;
+    const busy = synth.speaking || synth.pending;
+    if (busy) synth.cancel();
     if (from >= sentences.length) {
       playingRef.current = false;
       setPlaying(false);
       setIndex(0);
       return;
     }
+    // En iOS las voces pueden llegar tarde y sin el evento "voiceschanged".
+    if (!voiceRef.current) voiceRef.current = pickVoice(synth.getVoices());
     const u = new SpeechSynthesisUtterance(sentences[from]);
-    u.lang = voiceRef.current?.lang ?? "es-AR";
+    u.lang = voiceRef.current?.lang ?? "es-ES";
     if (voiceRef.current) u.voice = voiceRef.current;
     u.rate = speedRef.current;
     u.onend = () => {
-      if (!playingRef.current) return;
+      if (gen !== genRef.current || !playingRef.current) return;
       setIndex(from + 1);
       speakFrom(from + 1);
     };
     u.onerror = (e) => {
+      if (gen !== genRef.current) return;
       // "interrupted"/"canceled" son nuestros propios cancel(); cualquier otro error frena la lectura.
       if (e.error !== "interrupted" && e.error !== "canceled") {
         playingRef.current = false;
@@ -98,7 +108,10 @@ export default function SpeechPlayer({ text, minutes }: { text: string; minutes:
       }
     };
     setIndex(from);
-    synth.speak(u);
+    // Safari descarta un speak() que llega justo después de cancel(): se espera un instante.
+    // Sin nada que cancelar (el primer toque) se habla en el mismo gesto, que iOS exige.
+    if (busy) setTimeout(() => gen === genRef.current && synth.speak(u), 80);
+    else synth.speak(u);
   }, [sentences]);
 
   const toggle = () => {
@@ -106,6 +119,7 @@ export default function SpeechPlayer({ text, minutes }: { text: string; minutes:
       // Se cancela en vez de pausar: pause/resume falla en Chrome para Android.
       playingRef.current = false;
       setPlaying(false);
+      genRef.current++;
       window.speechSynthesis.cancel();
     } else {
       playingRef.current = true;
