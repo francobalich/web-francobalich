@@ -48,5 +48,14 @@ export const Talks: CollectionConfig = {
     { name: "eventUrl", label: "Link del evento o publicación", type: "text" },
     { name: "slidesUrl", label: "Link a las slides", type: "text" },
     { name: "videoUrl", label: "Link al video", type: "text" },
+    {
+      name: "image",
+      label: "Imagen",
+      type: "upload",
+      relationTo: "media",
+      admin: {
+        description: "Opcional. Si no hay, se usa la miniatura del video de YouTube o una portada generada.",
+      },
+    },
   ],
 };
