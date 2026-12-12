@@ -11,7 +11,7 @@ export default async function BlogPreview() {
   const { docs: posts } = await payload.find({
     collection: "posts",
     where: { status: { equals: "published" } },
-    sort: "-publishedAt",
+    sort: ["-publishedAt", "-createdAt"],
     limit: 3,
     depth: 1,
   });

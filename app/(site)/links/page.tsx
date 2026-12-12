@@ -27,7 +27,7 @@ async function getLatestPost() {
     const { docs } = await payload.find({
       collection: "posts",
       where: { status: { equals: "published" } },
-      sort: "-publishedAt",
+      sort: ["-publishedAt", "-createdAt"],
       limit: 1,
       depth: 1,
     });

@@ -16,7 +16,7 @@ import SpeechPlayer from "../components/SpeechPlayer";
 import TranslateButton from "../components/TranslateButton";
 import { buildSpeechText, getArticleAudio } from "@/lib/audio";
 import { getViews, VIEWS_DISPLAY_THRESHOLD } from "@/lib/views";
-import { getCoverUrl, getTags, readingTime } from "@/lib/posts";
+import { getCoverUrl, getTags, postDate, readingTime } from "@/lib/posts";
 import { socials } from "@/data/social";
 import { getPayloadClient } from "@/lib/payload";
 import { formatDate } from "@/data/blog";
@@ -59,7 +59,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const postUrl = `https://francobalich.com/articles/${post.slug}`;
   const tags = (post.tags ?? []).map((t: unknown) => (t as { tag: string }).tag);
-  const publishedAt = post.publishedAt as string | undefined;
+  const publishedAt = postDate(post) ?? undefined;
   const updatedAt = post.updatedAt as string | undefined;
 
   return {
@@ -95,7 +95,7 @@ export default async function PostPage({ params }: Props) {
   const { docs: allPosts } = await payload.find({
     collection: "posts",
     where: { status: { equals: "published" } },
-    sort: "-publishedAt",
+    sort: ["-publishedAt", "-createdAt"],
     depth: 1,
   });
 
@@ -109,7 +109,7 @@ export default async function PostPage({ params }: Props) {
   const coverUrl = getCoverUrl(post);
   const tags = getTags(post);
   const category = tags[0] ?? null;
-  const publishedAt = (post.publishedAt as string | null) ?? null;
+  const publishedAt = postDate(post);
   const minutes = readingTime(post.content);
   const [views, audio] = await Promise.all([
     getViews(post.slug),
@@ -326,7 +326,7 @@ export default async function PostPage({ params }: Props) {
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
                     {related.map((p) => {
-                      const pDate = (p.publishedAt as string | null) ?? null;
+                      const pDate = postDate(p);
                       return (
                         <Link key={p.slug} href={`/articles/${p.slug}`} className="group flex flex-col gap-3">
                           <PostCover

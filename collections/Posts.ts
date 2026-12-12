@@ -10,6 +10,16 @@ export const Posts: CollectionConfig = {
     defaultColumns: ["title", "status", "publishedAt"],
   },
   hooks: {
+    beforeChange: [
+      // Al publicar por primera vez sin fecha, se pone la fecha de ese momento
+      // (así el orden de los listados y la fecha visible no dependen de acordarse de cargarla).
+      ({ data, originalDoc }) => {
+        if (data.status === "published" && !data.publishedAt && !originalDoc?.publishedAt) {
+          data.publishedAt = new Date().toISOString();
+        }
+        return data;
+      },
+    ],
     afterChange: [
       ({ doc, req }) => {
         revalidatePath("/articles");
