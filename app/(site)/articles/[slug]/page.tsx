@@ -11,6 +11,8 @@ import AuthorCard from "../components/AuthorCard";
 import ReadingProgress from "../components/ReadingProgress";
 import ShareBar from "../components/ShareBar";
 import ViewCount from "../components/ViewCount";
+import AudioPlayer from "../components/AudioPlayer";
+import { getArticleAudio } from "@/lib/audio";
 import { getViews, VIEWS_DISPLAY_THRESHOLD } from "@/lib/views";
 import { getCoverUrl, getTags, readingTime } from "@/lib/posts";
 import { socials } from "@/data/social";
@@ -107,7 +109,10 @@ export default async function PostPage({ params }: Props) {
   const category = tags[0] ?? null;
   const publishedAt = (post.publishedAt as string | null) ?? null;
   const minutes = readingTime(post.content);
-  const views = await getViews(post.slug);
+  const [views, audio] = await Promise.all([
+    getViews(post.slug),
+    getArticleAudio(payload, post.slug),
+  ]);
 
   // Related posts: share at least one tag, exclude current
   const related = allPosts
@@ -221,6 +226,8 @@ export default async function PostPage({ params }: Props) {
                   <ShareBar title={post.title} excerpt={post.excerpt} url={postUrl} tags={tags} />
                 </div>
               </header>
+
+              {audio && <AudioPlayer src={audio.url} durationSeconds={audio.durationSeconds} />}
 
               {coverUrl && (
                 <PostCover

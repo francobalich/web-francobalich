@@ -1,34 +1,11 @@
-import type { Pool } from "pg";
 import { getPayloadClient } from "@/lib/payload";
+import { getSitePool } from "@/lib/db";
 
 /** Debajo de este número no se muestran las vistas ("12 vistas" juega en contra). */
 export const VIEWS_DISPLAY_THRESHOLD = 100;
 
-/**
- * Las vistas viven en una tabla propia, fuera del esquema de Payload: así no hace falta
- * migración (el adapter usa push: false) y Payload nunca la toca.
- */
-let ready: Promise<Pool> | null = null;
-
-async function getPool(): Promise<Pool> {
-  if (!ready) {
-    ready = (async () => {
-      const payload = await getPayloadClient();
-      const pool = (payload.db as unknown as { pool: Pool }).pool;
-      await pool.query(`
-        CREATE TABLE IF NOT EXISTS article_views (
-          slug text PRIMARY KEY,
-          views bigint NOT NULL DEFAULT 0,
-          updated_at timestamptz NOT NULL DEFAULT now()
-        )
-      `);
-      return pool;
-    })().catch((err) => {
-      ready = null; // reintentar en el próximo pedido
-      throw err;
-    });
-  }
-  return ready;
+async function getPool() {
+  return getSitePool(await getPayloadClient());
 }
 
 export async function incrementViews(slug: string): Promise<number> {
