@@ -13,9 +13,9 @@ const jsonLd = {
   "@type": "Person",
   name: "Franco Balich",
   url: "https://francobalich.com",
-  jobTitle: "Full Stack Developer & Data Engineer",
+  jobTitle: "Software Engineer",
   description:
-    "Director del Laboratorio Creativo 3D, Doctorando en Informática, Full Stack Developer y Data Engineer.",
+    "Software Engineer, director del Laboratorio Creativo 3D y doctorando en Informática.",
   sameAs: socials.map((s) => s.href),
 };
 
@@ -29,9 +29,9 @@ export default function Home() {
       <Navbar />
       <main>
         <Hero />
-        <ProjectsPreview />
-        <TalksPreview />
         <BlogPreview />
+        <TalksPreview />
+        <ProjectsPreview />
       </main>
       <Footer />
     </>

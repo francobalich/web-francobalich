@@ -7,19 +7,19 @@ const stats = [
   { label: "Director de", value: "Lab Creativo 3D" },
   { label: "Investigación", value: "Robótica e IA" },
   { label: "Especialización", value: "IA · IoT · Web" },
-  { label: "Ubicación", value: "Argentina" },
+  { label: "Comunidad", value: "+120k seguidores" },
 ];
 
 export default function Hero() {
   return (
-    <section id="hero" className="relative min-h-screen flex items-center pt-16 overflow-hidden">
-      <div className="max-w-6xl mx-auto px-6 w-full py-16 md:py-24">
+    <section id="hero" className="relative flex items-center pt-16 overflow-hidden">
+      <div className="max-w-6xl mx-auto px-6 w-full pt-10 pb-12 md:pt-16 md:pb-16">
 
         {/* Descriptor */}
-        <FadeIn instant delay={0} className="flex items-center gap-4 mb-10">
+        <FadeIn instant delay={0} className="flex items-center gap-4 mb-8 md:mb-10">
           <span className="h-px w-10 bg-blue-500 flex-shrink-0" />
           <span className="text-sm md:text-base text-blue-400 font-medium tracking-widest uppercase">
-            Full Stack · Investigador · Docente · Creador de contenido
+            Software Engineer · Investigador · Docente · Creador de contenido
           </span>
         </FadeIn>
 
@@ -41,27 +41,27 @@ export default function Hero() {
 
             <FadeIn instant delay={220} className="flex flex-col gap-3 max-w-xl">
               <p className="text-zinc-300 text-xl md:text-2xl font-light leading-snug">
-                Full Stack · Investigador · Docente
+                Te ayudo a aprender sobre tecnología
               </p>
               <p className="text-zinc-500 text-lg leading-relaxed">
                 Más de 7 años construyendo software en desarrollo, investigación
-                y educación. Creo proyectos propios y enseño tecnología a más
-                de 120k personas en redes sociales.
+                y educación. Creo proyectos propios y comparto lo que aprendo
+                en artículos, charlas y redes sociales.
               </p>
             </FadeIn>
 
             <FadeIn instant delay={340} className="flex flex-wrap gap-4">
               <Link
-                href="/projects"
+                href="/articles"
                 className="px-7 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-base font-medium transition-colors duration-200"
               >
-                Ver proyectos
+                Leer artículos
               </Link>
               <Link
                 href="/bio"
                 className="px-7 py-3.5 rounded-xl glass glass-hover text-zinc-300 hover:text-zinc-100 text-base font-medium transition-all duration-200"
               >
-                Descargar bio
+                Más información
               </Link>
             </FadeIn>
 
@@ -73,16 +73,16 @@ export default function Hero() {
 
           {/* Foto */}
           <FadeIn instant delay={300} className="flex items-stretch justify-center lg:justify-end">
-            <div className="relative w-80 md:w-96 min-h-80">
+            <div className="relative w-64 h-80 sm:w-80 sm:h-96 lg:h-auto lg:w-96 lg:min-h-80">
               <div className="absolute -inset-4 rounded-[2rem] glow-blue opacity-40 blur-2xl" />
-              <div className="relative w-full h-full rounded-3xl border border-blue-500/20 overflow-hidden">
+              <div className="absolute inset-0 rounded-3xl border border-blue-500/20 overflow-hidden">
                 <Image
                   src="/images/profile/franco-balich-retrato.jpg"
                   alt="Franco Balich"
                   fill
                   className="object-cover object-top"
-                  priority
-                  sizes="(max-width: 768px) 320px, 384px"
+                  preload
+                  sizes="(max-width: 640px) 256px, (max-width: 1024px) 320px, 384px"
                 />
                 <div className="absolute bottom-0 left-0 right-0 h-1/3 bg-gradient-to-t from-zinc-950/60 to-transparent" />
               </div>
@@ -92,7 +92,7 @@ export default function Hero() {
         </div>
 
         {/* Stats */}
-        <FadeIn instant delay={500} className="grid grid-cols-2 md:grid-cols-4 gap-6 mt-16 pt-10 border-t border-white/[0.06]">
+        <FadeIn instant delay={500} className="grid grid-cols-2 md:grid-cols-4 gap-6 mt-12 pt-8 border-t border-white/[0.06]">
           {stats.map((stat) => (
             <div key={stat.label} className="flex flex-col gap-1.5">
               <span className="text-xs text-zinc-600 uppercase tracking-widest">
