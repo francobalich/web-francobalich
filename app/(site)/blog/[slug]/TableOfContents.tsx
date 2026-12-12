@@ -31,9 +31,9 @@ export default function TableOfContents({ headings }: { headings: Heading[] }) {
   if (headings.length === 0) return null;
 
   return (
-    <nav aria-label="Table of contents" className="sticky top-28">
+    <nav aria-label="Índice del artículo" className="sticky top-28">
       <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-3">
-        Contents
+        En este artículo
       </p>
       <ul className="space-y-1">
         {headings.map(({ id, text, level }) => (

@@ -1,8 +1,8 @@
 import Link from "next/link";
-import Image from "next/image";
 import GlassCard from "./ui/GlassCard";
 import Badge from "./ui/Badge";
 import FadeIn from "./ui/FadeIn";
+import PostCover from "../blog/components/PostCover";
 import { getPayloadClient } from "@/lib/payload";
 import { formatDate } from "@/data/blog";
 
@@ -101,21 +101,15 @@ export default async function BlogPreview() {
               <FadeIn key={post.id} delay={i * 100}>
               <Link href={`/blog/${post.slug}`} className="group h-full block">
                 <GlassCard className="overflow-hidden h-full flex flex-col">
-                  <div className="h-44 bg-gradient-to-br from-blue-600/10 to-cyan-600/5 border-b border-white/[0.05] flex-shrink-0 relative overflow-hidden">
-                    {coverUrl ? (
-                      <Image
-                        src={coverUrl}
-                        alt={post.title}
-                        fill
-                        className="object-cover group-hover:scale-105 transition-transform duration-500"
-                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center">
-                        <span className="text-zinc-700 text-sm">Sin imagen</span>
-                      </div>
-                    )}
-                  </div>
+                  <PostCover
+                    src={coverUrl ?? null}
+                    alt={post.title}
+                    seed={post.slug}
+                    label={tags[0]}
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    zoomOnHover
+                    className="h-44 flex-shrink-0 border-b border-white/[0.05]"
+                  />
 
                   <div className="p-6 flex flex-col gap-3 flex-1">
                     {publishedAt && (
