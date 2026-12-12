@@ -1,0 +1,291 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+
+/*
+ * "Robot Runner": un robotito salta bugs y junta chips. Se descarga solo cuando
+ * alguien activa el modo desarrollador (next/dynamic), así que no suma peso a la web.
+ * Se dibuja en un canvas de baja resolución escalado sin suavizado: look de 8 bits.
+ */
+
+const BEST_KEY = "fb-robot-best";
+
+// Sprites: cada carácter es un píxel ("." transparente).
+const ROBOT_A = [
+  "....cc....",
+  ".....b....",
+  "..bbbbbb..",
+  "..bwbbwb..",
+  "..bbbbbb..",
+  "..bdddddb.",
+  ".bbbbbbbbb",
+  ".bbbccbbb.",
+  "..bbbbbb..",
+  "..bb..bb..",
+  "..dd..dd..",
+];
+const ROBOT_B = [...ROBOT_A.slice(0, 9), "...bbbb...", "...dddd..."];
+const BUG = [
+  "..r..r..",
+  "...rr...",
+  ".rrrrrr.",
+  "rrkrrkrr",
+  ".rrrrrr.",
+  "r.r..r.r",
+];
+const CHIP = [
+  ".g.g.g.",
+  "ggggggg",
+  ".gkkkg.",
+  "ggkykgg",
+  ".gkkkg.",
+  "ggggggg",
+  ".g.g.g.",
+];
+const COLORS: Record<string, string> = {
+  b: "#60a5fa", // cuerpo
+  d: "#1d4ed8", // sombra
+  w: "#ecfeff", // ojos
+  c: "#22d3ee", // antena / panel
+  r: "#f43f5e", // bug
+  k: "#0f172a", // detalles oscuros
+  g: "#34d399", // chip
+  y: "#fde047", // núcleo del chip
+};
+
+type Sprite = string[];
+interface Thing { x: number; y: number; kind: "bug" | "chip" }
+
+function drawSprite(ctx: CanvasRenderingContext2D, s: Sprite, x: number, y: number) {
+  for (let r = 0; r < s.length; r++) {
+    for (let c = 0; c < s[r].length; c++) {
+      const color = COLORS[s[r][c]];
+      if (color) {
+        ctx.fillStyle = color;
+        ctx.fillRect(Math.round(x) + c, Math.round(y) + r, 1, 1);
+      }
+    }
+  }
+}
+
+const hit = (ax: number, ay: number, aw: number, ah: number, bx: number, by: number, bw: number, bh: number) =>
+  ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
+
+type Phase = "ready" | "playing" | "over";
+
+function readBest(): number {
+  try {
+    return Number(localStorage.getItem(BEST_KEY)) || 0;
+  } catch {
+    return 0;
+  }
+}
+
+export default function RobotGame({ onClose }: { onClose: () => void }) {
+  const wrap = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [phase, setPhase] = useState<Phase>("ready");
+  const [score, setScore] = useState(0);
+  // El componente solo corre en el navegador (ssr: false), así que localStorage está disponible.
+  const [best, setBest] = useState(readBest);
+  const input = useRef<() => void>(() => {});
+
+  useEffect(() => {
+    const el = canvas.current!;
+    const box = wrap.current!;
+    const ctx = el.getContext("2d")!;
+    let best0 = readBest();
+
+    // Resolución lógica: 120 px de ancho, el alto según la caja (la foto era vertical).
+    const W = 120;
+    let H = 150;
+    const resize = () => {
+      const r = box.getBoundingClientRect();
+      H = Math.max(90, Math.round((W * r.height) / Math.max(1, r.width)));
+      el.width = W;
+      el.height = H;
+    };
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(box);
+
+    // Estado del juego
+    let state: Phase = "ready";
+    const x = 14;
+    let y = 0, vy = 0, onGround = true;
+    let speed = 0, dist = 0, chips = 0, frame = 0;
+    let things: Thing[] = [];
+    let shownScore = 0;
+    let nextSpawn = 0;
+    const stars = Array.from({ length: 24 }, () => ({ x: Math.random() * W, y: Math.random() * 0.7, s: Math.random() < 0.3 ? 2 : 1 }));
+    const ground = () => H - 18;
+
+    const reset = () => {
+      y = ground() - ROBOT_A.length; vy = 0; onGround = true;
+      speed = 55; dist = 0; chips = 0; things = []; nextSpawn = 40;
+      shownScore = 0;
+      setScore(0);
+    };
+    reset();
+
+    const total = () => Math.floor(dist / 6) + chips * 10;
+
+    const jump = () => {
+      if (state === "ready") { state = "playing"; setPhase("playing"); }
+      if (state === "over") { reset(); state = "playing"; setPhase("playing"); return; }
+      if (onGround) { vy = -118; onGround = false; }
+    };
+    input.current = jump;
+
+    const gameOver = () => {
+      state = "over";
+      const s = total();
+      if (s > best0) {
+        best0 = s;
+        setBest(s);
+        try { localStorage.setItem(BEST_KEY, String(s)); } catch {}
+      }
+      setPhase("over");
+    };
+
+    const update = (dt: number) => {
+      if (state !== "playing") return;
+      speed = Math.min(130, speed + dt * 2.2);
+      dist += speed * dt;
+
+      vy += 340 * dt;
+      y += vy * dt;
+      const floor = ground() - ROBOT_A.length;
+      if (y >= floor) { y = floor; vy = 0; onGround = true; }
+
+      nextSpawn -= speed * dt;
+      if (nextSpawn <= 0) {
+        const lastX = things.length ? things[things.length - 1].x : 0;
+        if (W + 10 - lastX > 26) {
+          if (Math.random() < 0.62) things.push({ x: W + 4, y: ground() - BUG.length, kind: "bug" });
+          else things.push({ x: W + 4, y: ground() - 14 - Math.random() * 26, kind: "chip" });
+        }
+        nextSpawn = 34 + Math.random() * 60;
+      }
+      for (const t of things) t.x -= speed * dt;
+      things = things.filter((t) => t.x > -12);
+
+      // Colisiones con un margen de un píxel, para que sea justo.
+      for (const t of things) {
+        if (t.kind === "bug" && hit(x + 2, y + 2, 7, 9, t.x + 1, t.y + 1, 6, 5)) return gameOver();
+        if (t.kind === "chip" && hit(x + 1, y, 9, 11, t.x, t.y, 7, 7)) {
+          chips++;
+          t.x = -100;
+        }
+      }
+      const s = total();
+      if (s !== shownScore) setScore((shownScore = s)); // re-render solo si cambió el puntaje
+    };
+
+    const draw = () => {
+      ctx.fillStyle = "#09090b";
+      ctx.fillRect(0, 0, W, H);
+      // Estrellas con un poco de paralaje
+      for (const s of stars) {
+        const sx = ((s.x - dist * 0.08 * s.s) % W + W) % W;
+        ctx.fillStyle = s.s === 2 ? "#3b82f6" : "#27272a";
+        ctx.fillRect(Math.round(sx), Math.round(s.y * (H - 30)), 1, 1);
+      }
+      // Piso: pista de circuito
+      const g = ground();
+      ctx.fillStyle = "#1e3a8a";
+      ctx.fillRect(0, g, W, 1);
+      ctx.fillStyle = "#172554";
+      for (let i = -((dist | 0) % 12); i < W; i += 12) {
+        ctx.fillRect(i, g + 4, 6, 1);
+        ctx.fillRect(i + 3, g + 9, 1, 1);
+      }
+      for (const t of things) drawSprite(ctx, t.kind === "bug" ? BUG : CHIP, t.x, t.y);
+      const legs = state === "playing" && onGround && Math.floor(frame / 6) % 2 === 1;
+      drawSprite(ctx, legs ? ROBOT_B : ROBOT_A, x, y);
+    };
+
+    let raf = 0;
+    let last = performance.now();
+    const loop = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      frame++;
+      update(dt);
+      draw();
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+
+    // Pausa al cambiar de pestaña (no gasta batería) y retoma sin saltos de tiempo.
+    const onVisibility = () => {
+      if (document.hidden) cancelAnimationFrame(raf);
+      else { last = performance.now(); raf = requestAnimationFrame(loop); }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") return onClose();
+      if (e.key === " " || e.key === "ArrowUp" || e.key.toLowerCase() === "w") {
+        e.preventDefault(); // que la barra espaciadora no baje la página
+        jump();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [onClose]);
+
+  return (
+    <div
+      ref={wrap}
+      className="absolute inset-0 select-none touch-manipulation font-mono"
+      onPointerDown={(e) => {
+        if ((e.target as HTMLElement).closest("button")) return;
+        e.preventDefault();
+        input.current();
+      }}
+      role="application"
+      aria-label="Juego Robot Runner. Saltá con espacio, flecha arriba o tocando la pantalla. Escape para salir."
+    >
+      <canvas ref={canvas} className="w-full h-full [image-rendering:pixelated]" />
+
+      {/* HUD */}
+      <div className="absolute top-3 left-3 right-12 flex justify-between text-[11px] tracking-widest text-cyan-300 pointer-events-none">
+        <span>PTS {String(score).padStart(4, "0")}</span>
+        <span className="text-zinc-500">REC {String(best).padStart(4, "0")}</span>
+      </div>
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label="Cerrar el juego"
+        className="absolute top-2 right-2 w-8 h-8 rounded-lg bg-zinc-900/80 border border-white/10 text-zinc-300 hover:text-white text-sm"
+      >
+        ✕
+      </button>
+
+      {phase !== "playing" && (
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-center px-6 pointer-events-none">
+          <p className="text-cyan-300 text-sm tracking-[0.3em]">
+            {phase === "ready" ? "MODO DESARROLLADOR" : "GAME OVER"}
+          </p>
+          <p className="text-zinc-100 text-lg font-bold">
+            {phase === "ready" ? "Robot Runner" : `${score} puntos`}
+          </p>
+          <p className="text-zinc-400 text-xs leading-relaxed whitespace-pre-line">
+            {phase === "ready"
+              ? "Saltá los bugs y juntá chips.\nEspacio, ↑ o tocá para jugar."
+              : score >= best && score > 0
+                ? "¡Nuevo récord! Tocá para reintentar."
+                : "Tocá o apretá espacio para reintentar."}
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}

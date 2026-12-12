@@ -5,6 +5,9 @@ import FadeIn from "./ui/FadeIn";
 import HeroNetwork from "./ui/HeroNetwork";
 import RotatingWord from "./ui/RotatingWord";
 import CountUp from "./ui/CountUp";
+import HeroPortrait from "./easter-eggs/HeroPortrait";
+import SevenTaps from "./easter-eggs/SevenTaps";
+import Konami from "./easter-eggs/Konami";
 
 const stats = [
   { label: "Director de", value: "Lab Creativo 3D" },
@@ -17,13 +20,17 @@ export default function Hero() {
   return (
     <section id="hero" className="relative isolate flex items-center pt-16 overflow-hidden">
       <HeroNetwork />
+      <Konami />
       <div className="max-w-6xl mx-auto px-6 w-full pt-10 pb-12 md:pt-16 md:pb-16">
 
         {/* Descriptor */}
         <FadeIn instant delay={0} className="flex items-center gap-4 mb-8 md:mb-10">
           <span className="h-px w-10 bg-blue-500 flex-shrink-0" />
           <span className="text-sm md:text-base text-blue-400 font-medium tracking-widest uppercase">
-            <RotatingWord words={["Software Engineer", "Investigador", "Docente", "Creador de contenido"]} />
+            <span className="devmode-off">
+              <RotatingWord words={["Software Engineer", "Investigador", "Docente", "Creador de contenido"]} />
+            </span>
+            <span className="devmode-on" aria-hidden>Modo desarrollador</span>
           </span>
         </FadeIn>
 
@@ -34,12 +41,15 @@ export default function Hero() {
 
             <FadeIn instant delay={100}>
               <h1 className="font-bold leading-none tracking-tight">
-                <span className="block text-5xl sm:text-6xl md:text-7xl lg:text-8xl text-zinc-100">
-                  Franco
-                </span>
-                <span className="block text-5xl sm:text-6xl md:text-7xl lg:text-8xl bg-clip-text text-transparent bg-gradient-to-r from-blue-500 to-cyan-400 pb-2">
-                  Balich.
-                </span>
+                {/* Easter egg: 7 toques en el nombre activan el modo desarrollador */}
+                <SevenTaps className="block">
+                  <span className="block text-5xl sm:text-6xl md:text-7xl lg:text-8xl text-zinc-100">
+                    Franco
+                  </span>
+                  <span className="block text-5xl sm:text-6xl md:text-7xl lg:text-8xl bg-clip-text text-transparent bg-gradient-to-r from-blue-500 to-cyan-400 pb-2">
+                    Balich.
+                  </span>
+                </SevenTaps>
               </h1>
             </FadeIn>
 
@@ -77,9 +87,7 @@ export default function Hero() {
 
           {/* Foto */}
           <FadeIn instant delay={300} className="flex items-stretch justify-center lg:justify-end">
-            <div className="relative w-64 h-80 sm:w-80 sm:h-96 lg:h-auto lg:w-96 lg:min-h-80">
-              <div className="absolute -inset-4 rounded-[2rem] glow-blue opacity-40 blur-2xl" />
-              <div className="absolute inset-0 rounded-3xl border border-blue-500/20 overflow-hidden">
+            <HeroPortrait>
                 <Image
                   src="/images/profile/franco-balich-retrato.jpg"
                   alt="Franco Balich"
@@ -89,8 +97,7 @@ export default function Hero() {
                   sizes="(max-width: 640px) 256px, (max-width: 1024px) 320px, 384px"
                 />
                 <div className="absolute bottom-0 left-0 right-0 h-1/3 bg-gradient-to-t from-zinc-950/60 to-transparent" />
-              </div>
-            </div>
+            </HeroPortrait>
           </FadeIn>
 
         </div>
