@@ -24,7 +24,7 @@ function PostMeta({ post }: { post: PostSummary }) {
 /** Nota destacada: la más reciente, grande, con portada a la izquierda. */
 function FeaturedPost({ post }: { post: PostSummary }) {
   return (
-    <Link href={`/blog/${post.slug}`} className="group block mb-14">
+    <Link href={`/articles/${post.slug}`} className="group block mb-14">
       <GlassCard className="overflow-hidden grid md:grid-cols-[1.15fr_1fr]">
         <PostCover
           src={post.coverUrl}
@@ -56,7 +56,7 @@ function PostRow({ post }: { post: PostSummary }) {
   return (
     <li>
       <Link
-        href={`/blog/${post.slug}`}
+        href={`/articles/${post.slug}`}
         className="group grid grid-cols-[1fr_auto] gap-5 sm:gap-8 items-center py-7 border-b border-white/[0.06]"
       >
         <div className="min-w-0 flex flex-col gap-2">

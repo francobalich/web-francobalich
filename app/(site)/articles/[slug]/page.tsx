@@ -50,7 +50,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post = docs[0];
   if (!post) return {};
 
-  const postUrl = `https://francobalich.com/blog/${post.slug}`;
+  const postUrl = `https://francobalich.com/articles/${post.slug}`;
   const tags = (post.tags ?? []).map((t: unknown) => (t as { tag: string }).tag);
   const publishedAt = post.publishedAt as string | undefined;
   const updatedAt = post.updatedAt as string | undefined;
@@ -136,7 +136,7 @@ export default async function PostPage({ params }: Props) {
   const highlighted = await highlightCodeBlocks(rawHtml);
   const { html: contentHtml, headings } = extractHeadings(highlighted);
 
-  const postUrl = `https://francobalich.com/blog/${post.slug}`;
+  const postUrl = `https://francobalich.com/articles/${post.slug}`;
   const shareText = encodeURIComponent(post.title);
   const shareUrl = encodeURIComponent(postUrl);
   const twitterShareUrl = `https://twitter.com/intent/tweet?text=${shareText}&url=${shareUrl}&via=francobalich`;
@@ -166,8 +166,8 @@ export default async function PostPage({ params }: Props) {
     inLanguage: "es-AR",
     isPartOf: {
       "@type": "Blog",
-      name: "Blog - Franco Balich",
-      url: "https://francobalich.com/blog",
+      name: "Artículos - Franco Balich",
+      url: "https://francobalich.com/articles",
     },
   };
 
@@ -190,13 +190,13 @@ export default async function PostPage({ params }: Props) {
             <div className="min-w-0 max-w-[720px] w-full mx-auto">
 
               <Link
-                href="/blog"
+                href="/articles"
                 className="inline-flex items-center gap-1.5 text-sm text-zinc-500 hover:text-zinc-300 transition-colors duration-200 mb-8"
               >
                 <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M7 16l-4-4m0 0l4-4m-4 4h18" />
                 </svg>
-                Blog
+                Artículos
               </Link>
 
               <header className="mb-10">
@@ -281,7 +281,7 @@ export default async function PostPage({ params }: Props) {
                 >
                   {next && (
                     <Link
-                      href={`/blog/${next.slug}`}
+                      href={`/articles/${next.slug}`}
                       className="flex flex-col gap-1 p-5 rounded-xl glass glass-hover transition-all duration-200 group"
                     >
                       <span className="text-xs text-zinc-500">← Anterior</span>
@@ -292,7 +292,7 @@ export default async function PostPage({ params }: Props) {
                   )}
                   {prev && (
                     <Link
-                      href={`/blog/${prev.slug}`}
+                      href={`/articles/${prev.slug}`}
                       className="flex flex-col gap-1 p-5 rounded-xl glass glass-hover transition-all duration-200 group sm:text-right sm:items-end sm:col-start-2"
                     >
                       <span className="text-xs text-zinc-500">Siguiente →</span>
@@ -314,7 +314,7 @@ export default async function PostPage({ params }: Props) {
                     {related.map((p) => {
                       const pDate = (p.publishedAt as string | null) ?? null;
                       return (
-                        <Link key={p.slug} href={`/blog/${p.slug}`} className="group flex flex-col gap-3">
+                        <Link key={p.slug} href={`/articles/${p.slug}`} className="group flex flex-col gap-3">
                           <PostCover
                             src={getCoverUrl(p)}
                             alt={p.title}

@@ -17,7 +17,7 @@ export default async function Image({ params }: Props) {
     depth: 0,
   });
   const post = docs[0];
-  const title = post?.title ?? "Blog - Franco Balich";
+  const title = post?.title ?? "Artículos - Franco Balich";
   const excerpt = post?.excerpt ?? "";
 
   return new ImageResponse(
@@ -75,7 +75,7 @@ export default async function Image({ params }: Props) {
         >
           <div style={{ width: "32px", height: "2px", background: "#3B82F6" }} />
           <span style={{ color: "#60A5FA", fontSize: "16px", letterSpacing: "0.15em", textTransform: "uppercase" }}>
-            francobalich.com/blog
+            francobalich.com/articles
           </span>
         </div>
 

@@ -9,7 +9,7 @@ import { toSummary } from "@/lib/posts";
 export const revalidate = 3600; // fallback: revalidar cada hora
 
 export const metadata: Metadata = {
-  title: "Blog - Franco Balich",
+  title: "Artículos - Franco Balich",
   description:
     "Artículos sobre desarrollo de software, IoT, datos y tecnología.",
 };
@@ -34,7 +34,7 @@ export default async function BlogPage() {
                 Contenido
               </p>
               <h1 className="text-5xl md:text-6xl font-bold text-zinc-100 tracking-tight">
-                Blog
+                Artículos
               </h1>
             </div>
 
@@ -58,7 +58,7 @@ export default async function BlogPage() {
                 </svg>
               </div>
               <p className="text-zinc-300 font-medium text-lg mb-2">
-                El blog está en camino
+                Los artículos están en camino
               </p>
               <p className="text-zinc-500 text-base leading-relaxed mb-6">
                 Mientras tanto, seguí mi contenido en Instagram y Twitch.
@@ -101,10 +101,10 @@ export default async function BlogPage() {
               Contenido
             </p>
             <h1 className="text-5xl md:text-6xl font-bold text-zinc-100 tracking-tight mb-4">
-              Blog
+              Artículos
             </h1>
             <p className="text-lg text-zinc-400 leading-relaxed">
-              Artículos sobre desarrollo de software, IA, cloud y tecnología, pensados para
+              Escribo sobre desarrollo de software, IA, cloud y tecnología, pensando en
               quienes están empezando a programar.
             </p>
           </header>
