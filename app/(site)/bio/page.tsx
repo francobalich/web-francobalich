@@ -19,7 +19,7 @@ const bioLong = `Dirijo el Laboratorio Creativo 3D, donde lidero proyectos que i
 
 Tengo más de 7 años de experiencia desarrollando proyectos de software, en investigación y en educación.
 
-Como Full Stack Developer y Software Engineer, desarrollo plataformas web, sistemas IoT, pipelines de datos e inteligencia artificial. Me interesa especialmente la creación de proyectos propios y el emprendimiento tecnológico.
+Como Software Engineer, desarrollo plataformas web, sistemas IoT y soluciones con inteligencia artificial: agentes, plugins e integraciones con modelos de lenguaje. Me interesa especialmente la creación de proyectos propios y el emprendimiento tecnológico.
 
 Además, soy docente universitario: formé a cientos de estudiantes en programación y ciencia de datos, y construí una comunidad de más de 120.000 seguidores con contenido sobre desarrollo, IoT y Python.
 
@@ -36,7 +36,8 @@ const pressPhotos = [
 
 const expertise = [
   "Full Stack Development",
-  "Data Engineering",
+  "Inteligencia Artificial",
+  "Agentes y plugins de IA",
   "IoT",
   "Investigación Académica",
   "Laboratorio Creativo 3D",
@@ -48,7 +49,7 @@ const expertise = [
 const quickFacts = [
   { label: "Dirige", value: "Laboratorio Creativo 3D" },
   { label: "Investiga", value: "Robótica, IoT e IA" },
-  { label: "Trabaja como", value: "Full Stack · Software Engineer" },
+  { label: "Trabaja como", value: "Software Engineer" },
   { label: "Comunidad", value: "+120k seguidores" },
 ];
 
@@ -85,7 +86,7 @@ export default function BioPage() {
                 Franco Balich
               </h1>
               <p className="text-zinc-500 text-base mb-8">
-                Full Stack Developer · Software Engineer · Doctorando en Informática
+                Software Engineer · Doctorando en Informática
               </p>
               <p className="text-xl md:text-2xl font-light text-zinc-200 leading-snug mb-8">
                 {bioShort}

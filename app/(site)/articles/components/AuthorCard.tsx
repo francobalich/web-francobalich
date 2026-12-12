@@ -25,7 +25,7 @@ export default function AuthorCard() {
           Franco Balich
         </Link>
         <p className="text-sm text-zinc-400 leading-relaxed mt-1 mb-4">
-          Full Stack Developer y Software Engineer. Escribo sobre desarrollo de software, IA, cloud
+          Software Engineer. Escribo sobre desarrollo de software, IA, cloud
           y tecnología para quienes están empezando a programar.
         </p>
         <SocialLinks size="sm" />

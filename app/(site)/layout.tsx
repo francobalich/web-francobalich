@@ -9,14 +9,14 @@ const geist = Geist({
 });
 
 export const metadata: Metadata = {
-  title: "Franco Balich - Full Stack Developer & Software Engineer",
+  title: "Franco Balich - Software Engineer",
   description:
-    "Director del Laboratorio Creativo 3D, Doctorando en Informática, Full Stack Developer y Software Engineer.",
+    "Software Engineer, director del Laboratorio Creativo 3D y doctorando en Informática.",
   metadataBase: new URL("https://francobalich.com"),
   openGraph: {
-    title: "Franco Balich - Full Stack Developer & Software Engineer",
+    title: "Franco Balich - Software Engineer",
     description:
-      "Director del Laboratorio Creativo 3D, Doctorando en Informática, Full Stack Developer y Software Engineer.",
+      "Software Engineer, director del Laboratorio Creativo 3D y doctorando en Informática.",
     url: "https://francobalich.com",
     siteName: "Franco Balich",
     locale: "es_AR",
@@ -24,9 +24,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Franco Balich - Full Stack Developer & Software Engineer",
+    title: "Franco Balich - Software Engineer",
     description:
-      "Director del Laboratorio Creativo 3D, Doctorando en Informática, Full Stack Developer y Software Engineer.",
+      "Software Engineer, director del Laboratorio Creativo 3D y doctorando en Informática.",
   },
 };
 

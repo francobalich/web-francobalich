@@ -9,7 +9,7 @@ import { projects } from "@/data/projects";
 export const metadata: Metadata = {
   title: "Proyectos - Franco Balich",
   description:
-    "Proyectos de software, IoT y data engineering desarrollados por Franco Balich.",
+    "Proyectos de software, IoT e inteligencia artificial desarrollados por Franco Balich.",
 };
 
 const statusLabel: Record<string, string> = {
