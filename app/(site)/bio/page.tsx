@@ -25,6 +25,15 @@ Además, soy docente universitario: formé a cientos de estudiantes en programac
 
 También doy charlas en eventos de tecnología, sobre IoT, inteligencia artificial y educación tecnológica.`;
 
+const pressPhotos = [
+  { file: "franco-balich-01-remera-negra.jpg", label: "Fondo oscuro" },
+  { file: "franco-balich-02-retrato-fondo-oscuro.jpg", label: "Retrato" },
+  { file: "franco-balich-03-brazos-cruzados.jpg", label: "Brazos cruzados" },
+  { file: "franco-balich-04-fondo-claro-sonrisa.jpg", label: "Fondo claro" },
+  { file: "franco-balich-05-fondo-claro-camisa.jpg", label: "Camisa" },
+  { file: "franco-balich-06-blanco-y-negro.jpg", label: "Blanco y negro" },
+];
+
 const expertise = [
   "Full Stack Development",
   "Data Engineering",
@@ -57,7 +66,7 @@ export default function BioPage() {
               <div className="flex flex-col items-center md:items-start gap-3">
                 <div className="relative w-44 h-44 md:w-48 md:h-48 rounded-2xl overflow-hidden border border-blue-500/20 glow-blue flex-shrink-0">
                   <Image
-                    src="/images/profile/franco.jpeg"
+                    src="/images/profile/franco-balich-avatar.jpg"
                     alt="Franco Balich - foto oficial"
                     fill
                     className="object-cover object-top"
@@ -160,12 +169,36 @@ export default function BioPage() {
               Galería
             </h2>
             <p className="text-zinc-500 text-sm mb-8">
-              Fotos en eventos, charlas y el laboratorio. Disponibles para uso
-              en medios con crédito.
+              Fotos oficiales en alta resolución. Disponibles para uso en medios
+              y eventos con crédito: Mel Fotografía.
             </p>
-            <GlassCard hover={false} className="p-10 text-center">
-              <p className="text-zinc-600 text-sm">Fotos - próximamente</p>
-            </GlassCard>
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+              {pressPhotos.map((photo) => (
+                <a
+                  key={photo.file}
+                  href={`/press/${photo.file}`}
+                  download
+                  className="group relative overflow-hidden rounded-2xl border border-white/[0.08] bg-zinc-900 aspect-[4/5]"
+                >
+                  <Image
+                    src={`/press/${photo.file}`}
+                    alt={`Franco Balich - ${photo.label}`}
+                    fill
+                    className="object-cover object-top group-hover:scale-[1.03] transition-transform duration-500"
+                    sizes="(max-width: 768px) 50vw, 33vw"
+                  />
+                  <div className="absolute inset-x-0 bottom-0 p-3 flex items-center justify-between bg-gradient-to-t from-zinc-950/90 to-transparent opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-200">
+                    <span className="text-xs text-zinc-200">{photo.label}</span>
+                    <span className="flex items-center gap-1 text-xs text-blue-300">
+                      <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                      </svg>
+                      Descargar
+                    </span>
+                  </div>
+                </a>
+              ))}
+            </div>
           </section>
 
           {/* ── Bloque 4 + 6: Kit de prensa ── */}
@@ -177,11 +210,11 @@ export default function BioPage() {
                     Kit de Prensa
                   </h2>
                   <p className="text-zinc-500 text-sm">
-                    Incluye foto oficial · bio en .txt · logos
+                    6 fotos oficiales en alta · avatar · bio corta y larga en .txt
                   </p>
                 </div>
                 <a
-                  href="/press/press-kit.zip"
+                  href="/press/franco-balich-kit-de-prensa.zip"
                   download
                   className="flex items-center gap-2 px-6 py-3 rounded-xl glass glass-hover text-zinc-300 hover:text-zinc-100 font-medium text-sm transition-all duration-200 flex-shrink-0"
                 >

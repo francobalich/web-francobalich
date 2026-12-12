@@ -8,7 +8,7 @@ export default function AuthorCard() {
   return (
     <GlassCard hover={false} className="p-6 sm:p-8 flex flex-col sm:flex-row gap-6 sm:items-center">
       <Image
-        src="/images/profile/franco.jpeg"
+        src="/images/profile/franco-balich-avatar.jpg"
         alt="Franco Balich"
         width={80}
         height={80}
