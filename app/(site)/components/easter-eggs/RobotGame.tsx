@@ -56,7 +56,7 @@ const AI_CHIP = [
   "ccccccc",
   ".c.c.c.",
 ];
-const AUTOPILOT = 2; // segundos de superpoder
+const AUTOPILOT = 10; // segundos de superpoder
 const COLORS: Record<string, string> = {
   b: "#60a5fa", // cuerpo
   d: "#1d4ed8", // sombra
@@ -355,7 +355,10 @@ export default function RobotGame({ onClose }: { onClose: () => void }) {
             IA
             <span className="flex gap-px" aria-hidden>
               {Array.from({ length: 10 }, (_, i) => (
-                <span key={i} className={`w-1 h-2.5 ${i < tokens ? "bg-cyan-300" : "bg-zinc-700"}`} />
+                <span
+                  key={i}
+                  className={`w-1 h-2.5 ${i >= tokens ? "bg-zinc-700" : tokens <= 3 ? "bg-red-500 animate-pulse" : "bg-cyan-300"}`}
+                />
               ))}
             </span>
           </span>
@@ -365,9 +368,9 @@ export default function RobotGame({ onClose }: { onClose: () => void }) {
       {noTokens && (
         <p
           role="status"
-          className="absolute top-10 inset-x-3 text-center text-[10px] leading-snug text-amber-300 pointer-events-none fade-up"
+          className="absolute top-10 inset-x-3 text-center text-[10px] leading-snug text-zinc-200 pointer-events-none fade-up"
         >
-          Te quedaste sin tokens.
+          Te quedaste sin <span className="text-red-500 font-bold">tokens</span>.
           <br />
           ¡Volvé a controlar!
         </p>
