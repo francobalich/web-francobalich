@@ -27,7 +27,7 @@ async function getLatestPost() {
     const { docs } = await payload.find({
       collection: "posts",
       where: { status: { equals: "published" } },
-      sort: "-publishedAt",
+      sort: ["-publishedAt", "-createdAt"],
       limit: 1,
       depth: 1,
     });
@@ -48,7 +48,7 @@ export default async function LinksPage() {
   const latest = await getLatestPost();
 
   return (
-    <main className="min-h-screen flex flex-col items-center px-6 py-10">
+    <main id="contenido" className="min-h-screen flex flex-col items-center px-6 py-10">
       {/* Perfil compacto: foto a la izquierda, texto a la derecha */}
       <div className="w-full max-w-md flex items-center gap-4 mb-5">
         <div className="relative w-[4.5rem] h-[4.5rem] shrink-0 rounded-full overflow-hidden border border-blue-500/20 glow-blue">
@@ -64,7 +64,7 @@ export default async function LinksPage() {
         <div className="min-w-0">
           <h1 className="text-xl font-bold text-zinc-100 leading-tight">Franco Balich</h1>
           <p className="text-zinc-300 text-sm mt-1">Te ayudo a aprender sobre tecnología</p>
-          <p className="text-zinc-500 text-xs mt-0.5">Full Stack Developer · Data Engineer</p>
+          <p className="text-zinc-500 text-xs mt-0.5">Software Engineer</p>
         </div>
       </div>
 

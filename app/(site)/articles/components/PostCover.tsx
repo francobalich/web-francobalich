@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { ViewTransition } from "react";
 
 interface PostCoverProps {
   src: string | null;
@@ -9,6 +10,8 @@ interface PostCoverProps {
   preload?: boolean;
   zoomOnHover?: boolean;
   className?: string;
+  /** Si es true, la portada "viaja" entre el listado y el artículo (View Transitions). */
+  morph?: boolean;
 }
 
 /** Hash simple y determinístico para que cada post tenga siempre la misma portada generada. */
@@ -81,8 +84,9 @@ export default function PostCover({
   preload = false,
   zoomOnHover = false,
   className = "",
+  morph = false,
 }: PostCoverProps) {
-  return (
+  const cover = (
     <div className={`relative overflow-hidden bg-zinc-900 ${className}`}>
       {src ? (
         <Image
@@ -99,5 +103,13 @@ export default function PostCover({
         <GeneratedCover seed={seed} label={label} />
       )}
     </div>
+  );
+
+  return morph ? (
+    <ViewTransition name={`cover-${seed}`} share="cover">
+      {cover}
+    </ViewTransition>
+  ) : (
+    cover
   );
 }

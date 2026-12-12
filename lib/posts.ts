@@ -1,3 +1,5 @@
+import { articleTypeLabel, isArticleType, type ArticleType } from "./articleTypes";
+
 /** Documento "posts" de Payload (no hay tipos generados en el repo, llega como JsonObject). */
 type PostDoc = Record<string, unknown>;
 
@@ -9,9 +11,16 @@ export interface PostSummary {
   excerpt: string;
   coverUrl: string | null;
   tags: string[];
+  /** Etiqueta visible: el tipo de artículo o, si no tiene, el primer tag. */
   category: string | null;
+  type: ArticleType | null;
   publishedAt: string | null;
   readingTime: number;
+}
+
+/** Fecha a mostrar: la de publicación o, si falta, la de creación. */
+export function postDate(post: PostDoc): string | null {
+  return (post.publishedAt as string | null | undefined) ?? (post.createdAt as string | null | undefined) ?? null;
 }
 
 export function getCoverUrl(post: PostDoc): string | null {
@@ -48,8 +57,9 @@ export function toSummary(post: PostDoc): PostSummary {
     excerpt: (post.excerpt as string) ?? "",
     coverUrl: getCoverUrl(post),
     tags,
-    category: tags[0] ?? null,
-    publishedAt: (post.publishedAt as string | null | undefined) ?? null,
+    category: articleTypeLabel(post.articleType) ?? tags[0] ?? null,
+    type: isArticleType(post.articleType) ? post.articleType : null,
+    publishedAt: postDate(post),
     readingTime: readingTime(post.content),
   };
 }

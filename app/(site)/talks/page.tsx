@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import GlassCard from "../components/ui/GlassCard";
-import Badge from "../components/ui/Badge";
-import { talks, type Talk } from "@/data/talks";
+import TalkList from "../components/ui/TalkList";
+import { getTalks } from "@/lib/content";
+
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "Charlas y Eventos - Franco Balich",
@@ -11,69 +13,8 @@ export const metadata: Metadata = {
     "Charlas, workshops y eventos en los que Franco Balich ha participado como speaker, instructor o panelista.",
 };
 
-const roleLabel: Record<Talk["role"], string> = {
-  speaker: "Speaker",
-  instructor: "Instructor",
-  panelist: "Panelista",
-  organizer: "Organizador",
-};
-
-function TalkCard({ talk }: { talk: Talk }) {
-  return (
-    <GlassCard className="p-5 md:p-6">
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div className="flex flex-col gap-2">
-          <div className="flex items-center gap-2 flex-wrap">
-            <Badge variant={talk.upcoming ? "upcoming" : "default"}>
-              {talk.upcoming ? "Próximo" : "Pasado"}
-            </Badge>
-            <Badge variant="blue">{roleLabel[talk.role]}</Badge>
-            <span className="text-zinc-600 text-xs">
-              {talk.date} · {talk.location}
-            </span>
-          </div>
-          <h2 className="text-lg font-semibold text-zinc-100">{talk.title}</h2>
-          <p className="text-base text-zinc-500">{talk.event}</p>
-        </div>
-
-        <div className="flex gap-3 flex-shrink-0">
-          {talk.slidesUrl && (
-            <a
-              href={talk.slidesUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-xs text-blue-400 hover:text-blue-300 transition-colors"
-            >
-              Slides ↗
-            </a>
-          )}
-          {talk.videoUrl && (
-            <a
-              href={talk.videoUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-xs text-zinc-500 hover:text-zinc-300 transition-colors"
-            >
-              Video ↗
-            </a>
-          )}
-          {talk.eventUrl && (
-            <a
-              href={talk.eventUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-xs text-zinc-500 hover:text-zinc-300 transition-colors"
-            >
-              Evento ↗
-            </a>
-          )}
-        </div>
-      </div>
-    </GlassCard>
-  );
-}
-
-export default function TalksPage() {
+export default async function TalksPage() {
+  const talks = await getTalks();
   const upcoming = talks.filter((t) => t.upcoming);
   const past = talks
     .filter((t) => !t.upcoming)
@@ -82,7 +23,7 @@ export default function TalksPage() {
   return (
     <>
       <Navbar />
-      <main className="pt-24 pb-24">
+      <main id="contenido" className="pt-24 pb-24">
         <div className="max-w-6xl mx-auto px-6">
           <div className="mb-16">
             <p className="text-cyan-400 text-sm font-medium tracking-wider uppercase mb-2">
@@ -131,11 +72,7 @@ export default function TalksPage() {
                   <h2 className="text-sm font-medium text-zinc-400 uppercase tracking-wider mb-4">
                     Próximos
                   </h2>
-                  <div className="flex flex-col gap-4">
-                    {upcoming.map((talk) => (
-                      <TalkCard key={talk.id} talk={talk} />
-                    ))}
-                  </div>
+                  <TalkList talks={upcoming} />
                 </section>
               )}
               {past.length > 0 && (
@@ -143,11 +80,7 @@ export default function TalksPage() {
                   <h2 className="text-sm font-medium text-zinc-400 uppercase tracking-wider mb-4">
                     Pasados
                   </h2>
-                  <div className="flex flex-col gap-4">
-                    {past.map((talk) => (
-                      <TalkCard key={talk.id} talk={talk} />
-                    ))}
-                  </div>
+                  <TalkList talks={past} />
                 </section>
               )}
             </div>

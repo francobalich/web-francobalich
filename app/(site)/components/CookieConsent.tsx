@@ -1,27 +1,41 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { GoogleAnalytics } from "@next/third-parties/google";
 
 const CONSENT_KEY = "cookie-consent";
 
 type Consent = "accepted" | "rejected";
 
-export default function CookieConsent({ gaId }: { gaId: string }) {
-  const [consent, setConsent] = useState<Consent | null>(null);
-  const [ready, setReady] = useState(false);
+// La elección se guarda en localStorage; este pequeño "store" la expone a React
+// sin actualizar estado dentro de un efecto, y sin diferencias entre servidor y cliente.
+const listeners = new Set<() => void>();
+const subscribe = (fn: () => void) => {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+};
+const readConsent = (): Consent | "unset" => {
+  try {
+    const v = localStorage.getItem(CONSENT_KEY);
+    return v === "accepted" || v === "rejected" ? v : "unset";
+  } catch {
+    return "unset";
+  }
+};
 
-  useEffect(() => {
-    const stored = localStorage.getItem(CONSENT_KEY);
-    if (stored === "accepted" || stored === "rejected") {
-      setConsent(stored);
-    }
-    setReady(true);
-  }, []);
+export default function CookieConsent({ gaId }: { gaId: string }) {
+  // En el servidor no se sabe la elección: no se muestra nada hasta llegar al navegador.
+  const stored = useSyncExternalStore(subscribe, readConsent, () => null);
+  const ready = stored !== null;
+  const consent = stored === "accepted" || stored === "rejected" ? stored : null;
 
   const choose = (choice: Consent) => {
-    localStorage.setItem(CONSENT_KEY, choice);
-    setConsent(choice);
+    try {
+      localStorage.setItem(CONSENT_KEY, choice);
+    } catch {
+      // sin almacenamiento, la elección dura hasta recargar
+    }
+    listeners.forEach((fn) => fn());
   };
 
   return (

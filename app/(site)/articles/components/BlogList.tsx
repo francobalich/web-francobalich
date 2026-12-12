@@ -6,6 +6,7 @@ import GlassCard from "../../components/ui/GlassCard";
 import PostCover from "./PostCover";
 import { formatDate } from "@/data/blog";
 import type { PostSummary } from "@/lib/posts";
+import { ARTICLE_TYPES } from "@/lib/articleTypes";
 
 function PostMeta({ post }: { post: PostSummary }) {
   return (
@@ -30,6 +31,7 @@ function FeaturedPost({ post }: { post: PostSummary }) {
           src={post.coverUrl}
           alt={post.title}
           seed={post.slug}
+          morph
           label={post.category}
           sizes="(max-width: 768px) 100vw, 600px"
           preload
@@ -72,6 +74,7 @@ function PostRow({ post }: { post: PostSummary }) {
           src={post.coverUrl}
           alt={post.title}
           seed={post.slug}
+          morph
           sizes="(max-width: 640px) 96px, 200px"
           zoomOnHover
           className="w-24 h-24 sm:w-48 sm:h-32 rounded-xl border border-white/[0.06]"
@@ -84,13 +87,24 @@ function PostRow({ post }: { post: PostSummary }) {
 export default function BlogList({ posts }: { posts: PostSummary[] }) {
   const [active, setActive] = useState<string | null>(null);
 
-  const categories = useMemo(() => {
+  // Filtros por tipo de artículo (los que tienen al menos uno); si ninguno tiene tipo, por etiqueta.
+  const filters = useMemo(() => {
+    const byType = ARTICLE_TYPES.filter((t) => posts.some((p) => p.type === t.value)).map((t) => ({
+      key: t.value,
+      label: t.plural,
+      match: (p: PostSummary) => p.type === t.value,
+    }));
+    if (byType.length > 0) return byType;
     const counts = new Map<string, number>();
     posts.forEach((p) => p.tags.forEach((t) => counts.set(t, (counts.get(t) ?? 0) + 1)));
-    return [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([t]) => t).slice(0, 8);
+    return [...counts.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 8)
+      .map(([t]) => ({ key: t, label: t, match: (p: PostSummary) => p.tags.includes(t) }));
   }, [posts]);
 
-  const filtered = active ? posts.filter((p) => p.tags.includes(active)) : posts;
+  const current = filters.find((f) => f.key === active);
+  const filtered = current ? posts.filter(current.match) : posts;
   // Sin filtro, el más reciente va destacado; con filtro, todo en filas.
   const featured = active ? null : (filtered[0] ?? null);
   const rest = active ? filtered : filtered.slice(1);
@@ -104,20 +118,20 @@ export default function BlogList({ posts }: { posts: PostSummary[] }) {
 
   return (
     <>
-      {categories.length > 1 && (
-        <div className="flex flex-wrap gap-2 mb-10" role="group" aria-label="Filtrar por categoría">
+      {filters.length > 1 && (
+        <div className="flex flex-wrap gap-2 mb-10" role="group" aria-label="Filtrar artículos">
           <button type="button" className={pill(active === null)} onClick={() => setActive(null)} aria-pressed={active === null}>
             Todos
           </button>
-          {categories.map((c) => (
+          {filters.map((f) => (
             <button
-              key={c}
+              key={f.key}
               type="button"
-              className={pill(active === c)}
-              onClick={() => setActive(c)}
-              aria-pressed={active === c}
+              className={pill(active === f.key)}
+              onClick={() => setActive(f.key)}
+              aria-pressed={active === f.key}
             >
-              {c}
+              {f.label}
             </button>
           ))}
         </div>

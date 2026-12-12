@@ -1,3 +1,4 @@
+/** Respaldo y carga inicial: el contenido real se edita desde el admin (ver lib/content.ts). */
 export interface Project {
   id: string;
   name: string;
@@ -19,7 +20,7 @@ export const projects: Project[] = [
     slug: "innovativallab",
     description: "Plataforma de cursos online de robótica educativa.",
     tags: ["Robótica", "Educación", "Web"],
-    imageUrl: "/images/projects/innovativallab.png",
+    imageUrl: "/images/projects/innovativallab.webp",
     socialUrl: "https://www.instagram.com/innovativalab/",
     featured: true,
     status: "published",
@@ -30,7 +31,7 @@ export const projects: Project[] = [
     slug: "control-robots",
     description: "Plataforma de control remoto de robots IoT vía interfaz web.",
     tags: ["Python", "IoT", "Hardware"],
-    imageUrl: "/images/projects/control-robots.png",
+    imageUrl: "/images/projects/control-robots.webp",
     demoUrl: "https://control.labs-uai.com/",
     featured: false,
     status: "published",
@@ -42,7 +43,7 @@ export const projects: Project[] = [
     description:
       "Asistente virtual que controla robots, luces y el chat de Twitch por voz.",
     tags: ["Python", "IA", "IoT"],
-    imageUrl: "/images/projects/alice.png",
+    imageUrl: "/images/projects/alice.webp",
     demoUrl: "https://alice.francobalich.com",
     featured: true,
     status: "published",
@@ -53,7 +54,7 @@ export const projects: Project[] = [
     slug: "dashboard-mqtt",
     description: "Dashboard de monitoreo en tiempo real de dispositivos IoT vía protocolo MQTT.",
     tags: ["MQTT", "IoT", "Dashboard"],
-    imageUrl: "/images/projects/dashboard-mqtt.png",
+    imageUrl: "/images/projects/dashboard-mqtt.webp",
     demoUrl: "http://lrfia.uai.edu.ar:4100",
     featured: false,
     status: "published",
@@ -65,7 +66,7 @@ export const projects: Project[] = [
     description:
       "Laboratorio remoto de IoT en convenio con YPF: programá robots reales con Python desde el navegador.",
     tags: ["Python", "IoT", "ESP32"],
-    imageUrl: "/images/projects/lab-iot.png",
+    imageUrl: "/images/projects/lab-iot.webp",
     demoUrl: "https://labremoto.labs-uai.com",
     featured: true,
     status: "published",
@@ -77,7 +78,7 @@ export const projects: Project[] = [
     description:
       "Galería de imágenes desarrollada durante un curso de React que dicté en el MUG (Microsoft User Group).",
     tags: ["React", "JavaScript", "Web"],
-    imageUrl: "/images/projects/image-gallery.png",
+    imageUrl: "/images/projects/image-gallery.webp",
     repoUrl: "https://github.com/francobalich/ImageGallery",
     featured: false,
     status: "published",

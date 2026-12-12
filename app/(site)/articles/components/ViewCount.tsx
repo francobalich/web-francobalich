@@ -17,6 +17,17 @@ const format = (n: number) =>
  */
 export default function ViewCount({ slug, initial, threshold }: ViewCountProps) {
   const [views, setViews] = useState(initial);
+  const [admin, setAdmin] = useState<{ views: number; editUrl: string | null } | null>(null);
+
+  // Si estás logueado en el admin, ves el número exacto y un link para editar.
+  useEffect(() => {
+    fetch(`/articles/${slug}/views`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data?.admin) setAdmin({ views: data.views, editUrl: data.editUrl });
+      })
+      .catch(() => {});
+  }, [slug]);
 
   useEffect(() => {
     const key = `viewed:${slug}`;
@@ -33,6 +44,25 @@ export default function ViewCount({ slug, initial, threshold }: ViewCountProps) 
       })
       .catch(() => {});
   }, [slug]);
+
+  if (admin) {
+    return (
+      <>
+        <span aria-hidden>·</span>
+        <span className="text-cyan-300" title="Solo lo ves vos">
+          {new Intl.NumberFormat("es-AR").format(Math.max(admin.views, views))} lecturas
+        </span>
+        {admin.editUrl && (
+          <>
+            <span aria-hidden>·</span>
+            <a href={admin.editUrl} className="text-cyan-300 hover:text-cyan-200 underline-offset-2 hover:underline">
+              Editar
+            </a>
+          </>
+        )}
+      </>
+    );
+  }
 
   if (views < threshold) return null;
 

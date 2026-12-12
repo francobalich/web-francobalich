@@ -1,5 +1,5 @@
 import { getPayloadClient } from "@/lib/payload";
-import { getSitePool } from "@/lib/db";
+import { getSitePool, TODAY_AR } from "@/lib/db";
 
 /** Debajo de este número no se muestran las vistas ("12 vistas" juega en contra). */
 export const VIEWS_DISPLAY_THRESHOLD = 100;
@@ -16,6 +16,14 @@ export async function incrementViews(slug: string): Promise<number> {
      RETURNING views`,
     [slug]
   );
+  // Historial por día para el panel. Si falla, la vista total ya quedó contada.
+  await pool
+    .query(
+      `INSERT INTO article_views_daily (slug, day, views) VALUES ($1, ${TODAY_AR}, 1)
+       ON CONFLICT (slug, day) DO UPDATE SET views = article_views_daily.views + 1`,
+      [slug]
+    )
+    .catch(() => {});
   return Number(rows[0]?.views ?? 0);
 }
 

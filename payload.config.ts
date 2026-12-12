@@ -8,6 +8,8 @@ import { fileURLToPath } from "url";
 import { Posts } from "./collections/Posts";
 import { Media } from "./collections/Media";
 import { Users } from "./collections/Users";
+import { Talks } from "./collections/Talks";
+import { Projects } from "./collections/Projects";
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
@@ -19,11 +21,13 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Posts, Media, Users],
+  collections: [Posts, Talks, Projects, Media, Users],
   editor: lexicalEditor({}),
   secret: process.env.PAYLOAD_SECRET || "",
   typescript: {
     outputFile: path.resolve(dirname, "payload-types.ts"),
+    // El sitio no usa los tipos generados: no regenerarlos en cada arranque o comando.
+    autoGenerate: false,
   },
   db: postgresAdapter({
     pool: {
@@ -31,6 +35,8 @@ export default buildConfig({
       ssl: { rejectUnauthorized: false },
     },
     push: false,
+    // Los cambios de esquema van como migraciones; el deploy las aplica antes de compilar.
+    migrationDir: path.resolve(dirname, "migrations"),
   }),
   plugins: [
     s3Storage({

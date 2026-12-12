@@ -5,6 +5,15 @@
   --font-sans: var(--font-geist-sans);
 }
 
+/*
+ * Grises de texto con contraste suficiente sobre el fondo oscuro (mínimo 4,5:1).
+ * Los de Tailwind daban 4,1:1 (zinc-500) y 2,6:1 (zinc-600) en fechas y etiquetas chicas.
+ */
+@theme {
+  --color-zinc-500: #8b8b94; /* ≈5,9:1 */
+  --color-zinc-600: #7a7a82; /* ≈4,7:1 */
+}
+
 html {
   scroll-behavior: smooth;
 }
@@ -12,6 +21,13 @@ html {
 body {
   background-color: #09090b;
   color: #f4f4f5;
+}
+
+/* Foco visible para quien navega con teclado */
+:focus-visible {
+  outline: 2px solid #22d3ee;
+  outline-offset: 3px;
+  border-radius: 6px;
 }
 
 @layer utilities {
@@ -91,3 +107,95 @@ body {
   opacity: 1;
 }
 
+
+/* Animaciones de entrada (ver FadeIn.tsx): nunca dejan contenido invisible sin JavaScript */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+.fade-up {
+  animation: fade-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.reveal {
+  transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal-pending {
+  opacity: 0;
+  transform: translateY(20px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .fade-up { animation: none; }
+  .reveal, .reveal-pending { transition: none; opacity: 1; transform: none; }
+}
+
+/* ── Fondo del Hero: red de nodos ── */
+.hero-network {
+  mask-image: radial-gradient(ellipse 70% 80% at 75% 35%, #000 30%, transparent 75%);
+  -webkit-mask-image: radial-gradient(ellipse 70% 80% at 75% 35%, #000 30%, transparent 75%);
+}
+@keyframes hn-drift {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-24px, 14px, 0); }
+}
+.hn-drift { animation: hn-drift 18s ease-in-out infinite alternate; }
+@keyframes hn-pulse {
+  0%, 100% { opacity: 0.35; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.6); }
+}
+.hn-node { animation: hn-pulse 6s ease-in-out infinite; }
+@keyframes hn-signal {
+  0% { stroke-dashoffset: 108; opacity: 0; }
+  10% { opacity: 1; }
+  60% { stroke-dashoffset: 0; opacity: 1; }
+  70%, 100% { stroke-dashoffset: 0; opacity: 0; }
+}
+.hn-signal { animation: hn-signal 7s ease-in-out infinite; }
+
+/* ── Palabra que rota ── */
+.rotating-window {
+  display: inline-block;
+  height: 1.5em;
+  line-height: 1.5em;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+.rotating-track {
+  display: flex;
+  flex-direction: column;
+  animation: rotate-words 12s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+.rotating-item { height: 1.5em; white-space: nowrap; }
+@keyframes rotate-words {
+  0%, 20% { transform: translateY(0); }
+  25%, 45% { transform: translateY(-20%); }
+  50%, 70% { transform: translateY(-40%); }
+  75%, 95% { transform: translateY(-60%); }
+  100% { transform: translateY(-80%); }
+}
+
+/* ── Brillo que sigue al mouse en tarjetas ── */
+.glass-hover { position: relative; }
+.glass-hover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(34, 211, 238, 0.09), transparent 60%);
+}
+.glass-hover:hover::after { opacity: 1; }
+
+/* ── Transición entre páginas: la portada del artículo se "expande" ── */
+::view-transition-group(.cover) {
+  animation-duration: 420ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hn-drift, .hn-node, .hn-signal, .rotating-track { animation: none; }
+  .hn-signal { opacity: 0; }
+  .glass-hover::after { display: none; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}

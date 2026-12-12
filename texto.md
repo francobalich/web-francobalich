@@ -18,7 +18,7 @@ Logo linkedin
 Foto Franco Balich
 ¿Quién soy?
 
-Soy Franco Balich, Director del laboratorio Creativo 3D, Doctorando en Informática, Full Stack Developer y Data Engineer, con una fuerte vocación por unir la investigación académica con el desarrollo de soluciones tecnológicas aplicadas. Como Director del Laboratorio Creativo 3D, lidero proyectos innovadores en Internet de las Cosas (IoT), análisis de datos y desarrollo de software, creando un espacio donde confluyen la innovación, el diseño y la tecnología.
+Soy Franco Balich, Software Engineer, Director del Laboratorio Creativo 3D y Doctorando en Informática, con una fuerte vocación por unir la investigación académica con el desarrollo de soluciones tecnológicas aplicadas. Como Director del Laboratorio Creativo 3D, lidero proyectos innovadores en Internet de las Cosas (IoT), análisis de datos y desarrollo de software, creando un espacio donde confluyen la innovación, el diseño y la tecnología.
 Sobre mí
 
 Mi perfil combina una sólida formación técnica con experiencia práctica en proyectos interdisciplinarios. Utilizo principalmente Python para el desarrollo de sistemas inteligentes, automatización y análisis de datos, integrando hardware y software en soluciones reales. Me apasiona explorar nuevas formas de usar la tecnología para resolver problemas del mundo real y formar equipos que construyan productos con impacto.

@@ -8,7 +8,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const { docs: posts } = await payload.find({
     collection: "posts",
     where: { status: { equals: "published" } },
-    sort: "-publishedAt",
+    sort: ["-publishedAt", "-createdAt"],
     depth: 0,
     limit: 1000,
   });

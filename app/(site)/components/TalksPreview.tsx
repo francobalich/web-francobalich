@@ -1,19 +1,19 @@
 import Link from "next/link";
 import GlassCard from "./ui/GlassCard";
-import Badge from "./ui/Badge";
+import TalkList from "./ui/TalkList";
 import FadeIn from "./ui/FadeIn";
-import { talks } from "@/data/talks";
+import { getTalks } from "@/lib/content";
 
-export default function TalksPreview() {
-  const recent = talks.slice(0, 3);
+export default async function TalksPreview() {
+  const recent = (await getTalks()).slice(0, 3);
   const isEmpty = recent.length === 0;
 
   return (
-    <section id="charlas" className="py-24">
+    <section id="charlas" className="py-20 md:py-24">
       <div className="max-w-6xl mx-auto px-6">
 
         {/* Header */}
-        <FadeIn className="flex items-end justify-between mb-12">
+        <FadeIn className="flex items-end justify-between mb-8">
           <div>
             <p className="text-cyan-400 text-sm font-medium tracking-wider uppercase mb-2">
               Comunidad
@@ -53,50 +53,9 @@ export default function TalksPreview() {
           </GlassCard>
           </FadeIn>
         ) : (
-          <div className="flex flex-col gap-4">
-            {recent.map((talk, i) => (
-              <FadeIn key={talk.id} delay={i * 80}>
-              <GlassCard className="p-5 md:p-6">
-                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                  <div className="flex flex-col gap-2">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <Badge variant={talk.upcoming ? "upcoming" : "default"}>
-                        {talk.upcoming ? "Próximo" : "Pasado"}
-                      </Badge>
-                      <Badge variant="blue">{talk.role}</Badge>
-                    </div>
-                    <h3 className="text-lg font-semibold text-zinc-100">{talk.title}</h3>
-                    <p className="text-base text-zinc-500">
-                      {talk.event} · {talk.date} · {talk.location}
-                    </p>
-                  </div>
-                  <div className="flex gap-3 flex-shrink-0">
-                    {talk.slidesUrl && (
-                      <a
-                        href={talk.slidesUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-xs text-blue-400 hover:text-blue-300 transition-colors"
-                      >
-                        Slides ↗
-                      </a>
-                    )}
-                    {talk.eventUrl && (
-                      <a
-                        href={talk.eventUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-xs text-zinc-500 hover:text-zinc-300 transition-colors"
-                      >
-                        Evento ↗
-                      </a>
-                    )}
-                  </div>
-                </div>
-              </GlassCard>
-              </FadeIn>
-            ))}
-          </div>
+          <FadeIn delay={100}>
+            <TalkList talks={recent} />
+          </FadeIn>
         )}
 
       </div>

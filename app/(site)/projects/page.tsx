@@ -4,12 +4,14 @@ import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import GlassCard from "../components/ui/GlassCard";
 import Badge from "../components/ui/Badge";
-import { projects } from "@/data/projects";
+import { getProjects } from "@/lib/content";
+
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "Proyectos - Franco Balich",
   description:
-    "Proyectos de software, IoT y data engineering desarrollados por Franco Balich.",
+    "Proyectos de software, IoT e inteligencia artificial desarrollados por Franco Balich.",
 };
 
 const statusLabel: Record<string, string> = {
@@ -35,11 +37,12 @@ const ExternalIcon = () => (
   </svg>
 );
 
-export default function ProjectsPage() {
+export default async function ProjectsPage() {
+  const projects = await getProjects();
   return (
     <>
       <Navbar />
-      <main className="pt-24 pb-24">
+      <main id="contenido" className="pt-24 pb-24">
         <div className="max-w-6xl mx-auto px-6">
           <div className="mb-16">
             <p className="text-blue-400 text-sm font-medium tracking-wider uppercase mb-2">

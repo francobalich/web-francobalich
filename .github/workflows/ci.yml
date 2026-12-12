@@ -1,0 +1,35 @@
+name: CI
+
+# Chequea cada PR antes de mergear. No necesita secretos ni base de datos:
+# el build completo sigue corriendo en el deploy, pero tipos y linter fallan acá primero.
+on:
+  pull_request:
+    branches:
+      - dev
+      - main
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Chequeo de tipos
+        run: npx tsc --noEmit
+
+      - name: Linter
+        run: npm run lint

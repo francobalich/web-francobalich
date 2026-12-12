@@ -19,7 +19,7 @@ export default async function BlogPage() {
   const { docs: posts } = await payload.find({
     collection: "posts",
     where: { status: { equals: "published" } },
-    sort: "-publishedAt",
+    sort: ["-publishedAt", "-createdAt"],
     depth: 1,
   });
 
@@ -27,7 +27,7 @@ export default async function BlogPage() {
     return (
       <>
         <Navbar />
-        <main className="pt-24 pb-24">
+        <main id="contenido" className="pt-24 pb-24">
           <div className="max-w-6xl mx-auto px-6">
             <div className="mb-16">
               <p className="text-blue-400 text-sm font-medium tracking-wider uppercase mb-2">
@@ -94,7 +94,7 @@ export default async function BlogPage() {
   return (
     <>
       <Navbar />
-      <main className="pt-24 pb-24">
+      <main id="contenido" className="pt-24 pb-24">
         <div className="max-w-6xl mx-auto px-6">
           <header className="mb-10 max-w-2xl">
             <p className="text-blue-400 text-sm font-medium tracking-wider uppercase mb-2">
