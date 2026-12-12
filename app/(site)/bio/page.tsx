@@ -45,132 +45,123 @@ const expertise = [
   "Arduino",
 ];
 
+const quickFacts = [
+  { label: "Dirige", value: "Laboratorio Creativo 3D" },
+  { label: "Investiga", value: "Robótica, IoT e IA" },
+  { label: "Trabaja como", value: "Full Stack · Data Engineer" },
+  { label: "Comunidad", value: "+120k seguidores" },
+];
+
+const textLink =
+  "inline-flex items-center gap-1.5 text-sm text-zinc-400 hover:text-cyan-300 transition-colors duration-200";
+
+const DownloadIcon = () => (
+  <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden>
+    <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+  </svg>
+);
+
+function SectionTitle({ eyebrow, title }: { eyebrow: string; title: string }) {
+  return (
+    <div className="mb-8">
+      <p className="text-blue-400 text-xs font-medium tracking-[0.2em] uppercase mb-2">{eyebrow}</p>
+      <h2 className="text-2xl md:text-3xl font-bold text-zinc-100 tracking-tight">{title}</h2>
+    </div>
+  );
+}
+
 export default function BioPage() {
   return (
     <>
       <Navbar />
-      <main className="pt-24 pb-24">
-        <div className="max-w-4xl mx-auto px-6 flex flex-col gap-20">
+      <main className="pt-28 pb-24">
+        <div className="max-w-5xl mx-auto px-6 flex flex-col gap-20 md:gap-24">
 
-          {/* ── Bloque 1: Presentación ── */}
-          <section aria-label="Presentación">
-            <p className="text-blue-400 text-sm font-medium tracking-wider uppercase mb-2">
-              Biografía
-            </p>
-            <h1 className="text-5xl md:text-6xl font-bold text-zinc-100 tracking-tight mb-12">
-              Franco Balich
-            </h1>
-
-            <div className="grid grid-cols-1 md:grid-cols-[200px_1fr] gap-10 items-start">
-              {/* Foto */}
-              <div className="flex flex-col items-center md:items-start gap-3">
-                <div className="relative w-44 h-44 md:w-48 md:h-48 rounded-2xl overflow-hidden border border-blue-500/20 glow-blue flex-shrink-0">
-                  <Image
-                    src="/images/profile/franco-balich-avatar.jpg"
-                    alt="Franco Balich - foto oficial"
-                    fill
-                    className="object-cover object-top"
-                    sizes="(max-width: 768px) 176px, 192px"
-                    priority
-                  />
-                </div>
-                <div className="text-center md:text-left">
-                  <p className="text-zinc-300 font-semibold">Franco Balich</p>
-                  <p className="text-zinc-500 text-sm">Full Stack Developer</p>
-                  <p className="text-zinc-500 text-sm">Data Engineer · Doctorando</p>
-                </div>
+          {/* ── Presentación: texto a la izquierda, retrato a la derecha ── */}
+          <section aria-label="Presentación" className="grid grid-cols-1 md:grid-cols-[1fr_300px] gap-10 md:gap-14 items-center">
+            <div className="order-2 md:order-1">
+              <p className="text-blue-400 text-xs font-medium tracking-[0.2em] uppercase mb-3">Biografía</p>
+              <h1 className="text-5xl md:text-6xl font-bold text-zinc-100 tracking-tight mb-3">
+                Franco Balich
+              </h1>
+              <p className="text-zinc-500 text-base mb-8">
+                Full Stack Developer · Data Engineer · Doctorando en Informática
+              </p>
+              <p className="text-xl md:text-2xl font-light text-zinc-200 leading-snug mb-8">
+                {bioShort}
+              </p>
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+                <a
+                  href="/press/franco-balich-kit-de-prensa.zip"
+                  download
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium transition-colors duration-200"
+                >
+                  <DownloadIcon />
+                  Kit de prensa
+                </a>
+                <CopyButton text={bioShort} label="Copiar bio corta" className={textLink} />
               </div>
+            </div>
 
-              {/* Bios */}
-              <div className="flex flex-col gap-6">
-                {/* Bio corta */}
-                <GlassCard hover={false} className="p-6">
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-xs text-zinc-500 uppercase tracking-wider font-medium">
-                      Bio - {bioShort.length} / 200 caracteres
-                    </span>
-                    <CopyButton text={bioShort} />
-                  </div>
-                  <p className="text-zinc-300 text-sm leading-relaxed">{bioShort}</p>
-                </GlassCard>
-
-                {/* Bio larga */}
-                <GlassCard hover={false} className="p-6">
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-xs text-zinc-500 uppercase tracking-wider font-medium">
-                      Bio en detalle - {bioLong.length} / 1000 caracteres
-                    </span>
-                    <CopyButton text={bioLong} />
-                  </div>
-                  <div className="flex flex-col gap-3">
-                    {bioLong.split("\n\n").map((paragraph, i) => (
-                      <p key={i} className="text-zinc-300 text-sm leading-relaxed">
-                        {paragraph}
-                      </p>
-                    ))}
-                  </div>
-                </GlassCard>
+            <div className="order-1 md:order-2 relative w-56 md:w-full aspect-[3/4] mx-auto">
+              <div className="absolute -inset-3 rounded-[2rem] glow-blue opacity-30 blur-2xl" />
+              <div className="relative h-full rounded-3xl border border-blue-500/20 overflow-hidden">
+                <Image
+                  src="/images/profile/franco-balich-retrato.jpg"
+                  alt="Franco Balich - foto oficial"
+                  fill
+                  className="object-cover object-top"
+                  sizes="(max-width: 768px) 224px, 300px"
+                  priority
+                />
               </div>
             </div>
           </section>
 
-          {/* ── Bloque 2: Áreas de expertise ── */}
-          <section aria-label="Áreas de expertise">
-            <h2 className="text-2xl font-bold text-zinc-100 mb-6">
-              Áreas de expertise
-            </h2>
-            <div className="flex flex-wrap gap-2">
-              {expertise.map((area) => (
-                <Badge key={area} variant="blue">
-                  {area}
-                </Badge>
+          {/* ── Datos rápidos: una línea, sin tarjetas ── */}
+          <section aria-label="Datos rápidos" className="grid grid-cols-2 md:grid-cols-4 gap-6 py-8 border-y border-white/[0.06] -mt-6 md:-mt-10">
+            {quickFacts.map((fact) => (
+              <div key={fact.label} className="flex flex-col gap-1">
+                <span className="text-[11px] text-zinc-600 uppercase tracking-[0.18em]">{fact.label}</span>
+                <span className="text-zinc-200 font-medium">{fact.value}</span>
+              </div>
+            ))}
+          </section>
+
+          {/* ── Sobre mí: texto para leer, sin caja ── */}
+          <section aria-label="Sobre mí" className="grid grid-cols-1 md:grid-cols-[220px_1fr] gap-6 md:gap-14">
+            <div>
+              <SectionTitle eyebrow="Trayectoria" title="Sobre mí" />
+              <CopyButton text={bioLong} label="Copiar bio completa" className={textLink} />
+            </div>
+            <div className="flex flex-col gap-5 max-w-2xl">
+              {bioLong.split("\n\n").map((paragraph, i) => (
+                <p key={i} className="text-zinc-400 text-base md:text-lg leading-relaxed">
+                  {paragraph}
+                </p>
               ))}
+              <div className="flex flex-wrap gap-2 pt-4">
+                {expertise.map((area) => (
+                  <Badge key={area} variant="blue">
+                    {area}
+                  </Badge>
+                ))}
+              </div>
             </div>
           </section>
 
-          {/* ── Bloque 5: CTA Invitame a hablar ── */}
-          <section aria-label="Invitación a hablar">
-            <GlassCard blue className="p-8 md:p-10">
-              <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-                <div className="flex flex-col gap-3">
-                  <h2 className="text-2xl font-bold text-zinc-100">
-                    ¿Trabajamos juntos?
-                  </h2>
-                  <p className="text-zinc-400 leading-relaxed max-w-md">
-                    Podemos hablar sobre proyectos de software, IA o creación
-                    de contenido. Si hacés eventos o meetups, ¡hablame!
-                  </p>
-                </div>
-                <div className="flex flex-col gap-3 flex-shrink-0">
-                  <a
-                    href="https://linkedin.com/in/francobalich"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-medium text-sm text-center transition-colors duration-200"
-                  >
-                    Escribir por LinkedIn
-                  </a>
-                  <a
-                    href="https://instagram.com/francobalich"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-6 py-3 rounded-xl glass glass-hover text-zinc-300 hover:text-zinc-100 font-medium text-sm text-center transition-all duration-200"
-                  >
-                    Escribir por Instagram
-                  </a>
-                </div>
-              </div>
-            </GlassCard>
-          </section>
-
-          {/* ── Bloque 3: Galería de fotos ── */}
+          {/* ── Galería ── */}
           <section aria-label="Galería de fotos">
-            <h2 className="text-2xl font-bold text-zinc-100 mb-2">
-              Galería
-            </h2>
-            <p className="text-zinc-500 text-sm mb-8">
-              Fotos oficiales en alta resolución. Disponibles para uso en medios
-              y eventos con crédito: Mel Fotografía.
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <SectionTitle eyebrow="Prensa" title="Fotos oficiales" />
+              <a href="/press/franco-balich-kit-de-prensa.zip" download className={`${textLink} mb-8`}>
+                <DownloadIcon />
+                Descargar todo (.zip)
+              </a>
+            </div>
+            <p className="text-zinc-500 text-sm -mt-4 mb-8">
+              Alta resolución, de uso libre en medios y eventos con crédito: Mel Fotografía.
+              El kit incluye las fotos y la bio corta y completa en .txt.
             </p>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
               {pressPhotos.map((photo) => (
@@ -190,9 +181,7 @@ export default function BioPage() {
                   <div className="absolute inset-x-0 bottom-0 p-3 flex items-center justify-between bg-gradient-to-t from-zinc-950/90 to-transparent opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-200">
                     <span className="text-xs text-zinc-200">{photo.label}</span>
                     <span className="flex items-center gap-1 text-xs text-blue-300">
-                      <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden>
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
-                      </svg>
+                      <DownloadIcon />
                       Descargar
                     </span>
                   </div>
@@ -201,38 +190,40 @@ export default function BioPage() {
             </div>
           </section>
 
-          {/* ── Bloque 4 + 6: Kit de prensa ── */}
-          <section aria-label="Kit de prensa">
-            <GlassCard hover={false} className="p-8 md:p-10">
+          {/* ── Contacto: la única tarjeta destacada de la página ── */}
+          <section aria-label="Contacto">
+            <GlassCard blue hover={false} className="p-8 md:p-10">
               <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-                <div className="flex flex-col gap-2">
-                  <h2 className="text-xl font-bold text-zinc-100">
-                    Kit de Prensa
-                  </h2>
-                  <p className="text-zinc-500 text-sm">
-                    6 fotos oficiales en alta · avatar · bio corta y larga en .txt
+                <div className="flex flex-col gap-3">
+                  <h2 className="text-2xl font-bold text-zinc-100">¿Trabajamos juntos?</h2>
+                  <p className="text-zinc-400 leading-relaxed max-w-md">
+                    Podemos hablar sobre proyectos de software, IA o creación
+                    de contenido. Si hacés eventos o meetups, ¡hablame!
                   </p>
                 </div>
-                <a
-                  href="/press/franco-balich-kit-de-prensa.zip"
-                  download
-                  className="flex items-center gap-2 px-6 py-3 rounded-xl glass glass-hover text-zinc-300 hover:text-zinc-100 font-medium text-sm transition-all duration-200 flex-shrink-0"
-                >
-                  <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
-                  </svg>
-                  Descargar Kit (.zip)
-                </a>
+                <div className="flex flex-col sm:flex-row gap-3 flex-shrink-0">
+                  <a
+                    href="https://linkedin.com/in/francobalich"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-medium text-sm text-center transition-colors duration-200"
+                  >
+                    Escribir por LinkedIn
+                  </a>
+                  <a
+                    href="https://instagram.com/francobalich"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-6 py-3 rounded-xl glass glass-hover text-zinc-300 hover:text-zinc-100 font-medium text-sm text-center transition-all duration-200"
+                  >
+                    Escribir por Instagram
+                  </a>
+                </div>
+              </div>
+              <div className="mt-8 pt-6 border-t border-white/[0.06]">
+                <SocialLinks size="sm" />
               </div>
             </GlassCard>
-          </section>
-
-          {/* ── Bloque 7: Links y redes ── */}
-          <section aria-label="Links y redes sociales">
-            <h2 className="text-2xl font-bold text-zinc-100 mb-6">
-              Redes y contacto
-            </h2>
-            <SocialLinks />
           </section>
 
         </div>
