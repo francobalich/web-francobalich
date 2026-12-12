@@ -19,7 +19,7 @@ export default async function BlogPage() {
   const { docs: posts } = await payload.find({
     collection: "posts",
     where: { status: { equals: "published" } },
-    sort: "-publishedAt",
+    sort: ["-publishedAt", "-createdAt"],
     depth: 1,
   });
 

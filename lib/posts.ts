@@ -14,6 +14,11 @@ export interface PostSummary {
   readingTime: number;
 }
 
+/** Fecha a mostrar: la de publicación o, si falta, la de creación. */
+export function postDate(post: PostDoc): string | null {
+  return (post.publishedAt as string | null | undefined) ?? (post.createdAt as string | null | undefined) ?? null;
+}
+
 export function getCoverUrl(post: PostDoc): string | null {
   return typeof post.coverImage === "object" && post.coverImage
     ? ((post.coverImage as { url?: string | null }).url ?? null)
@@ -49,7 +54,7 @@ export function toSummary(post: PostDoc): PostSummary {
     coverUrl: getCoverUrl(post),
     tags,
     category: tags[0] ?? null,
-    publishedAt: (post.publishedAt as string | null | undefined) ?? null,
+    publishedAt: postDate(post),
     readingTime: readingTime(post.content),
   };
 }
