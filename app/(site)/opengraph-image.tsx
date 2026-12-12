@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Franco Balich - Full Stack Developer & Data Engineer";
+export const alt = "Franco Balich - Full Stack Developer & Software Engineer";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -111,7 +111,7 @@ export default function Image() {
             fontWeight: 400,
           }}
         >
-          Full Stack Developer · Data Engineer · Doctorando en Informática
+          Full Stack Developer · Software Engineer · Doctorando en Informática
         </span>
       </div>
     ),

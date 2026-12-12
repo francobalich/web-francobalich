@@ -166,7 +166,7 @@ Con solo reemplazar `app/favicon.ico` ya se actualiza el ícono en todos los nav
 ### Por ruta
 | Ruta | Title | OG image |
 |------|-------|----------|
-| `/` | Franco Balich — Full Stack Developer & Data Engineer | Estática (opengraph-image.tsx) |
+| `/` | Franco Balich — Full Stack Developer & Software Engineer | Estática (opengraph-image.tsx) |
 | `/blog/[slug]` | [Título] — Franco Balich | Dinámica por post (next/og) |
 | Resto | [Sección] — Franco Balich | Estática |
 

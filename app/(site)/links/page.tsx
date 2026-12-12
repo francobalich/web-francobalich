@@ -64,7 +64,7 @@ export default async function LinksPage() {
         <div className="min-w-0">
           <h1 className="text-xl font-bold text-zinc-100 leading-tight">Franco Balich</h1>
           <p className="text-zinc-300 text-sm mt-1">Te ayudo a aprender sobre tecnología</p>
-          <p className="text-zinc-500 text-xs mt-0.5">Full Stack Developer · Data Engineer</p>
+          <p className="text-zinc-500 text-xs mt-0.5">Full Stack Developer · Software Engineer</p>
         </div>
       </div>
 

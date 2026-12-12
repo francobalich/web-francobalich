@@ -13,13 +13,13 @@ export const metadata: Metadata = {
     "Kit de prensa y recursos para medios. Bio, fotos y contacto de Franco Balich.",
 };
 
-const bioShort = `Investigador en robótica, IoT e IA, director de un laboratorio creativo 3D, Data Engineer y creador de contenido sobre tecnología en redes sociales.`;
+const bioShort = `Investigador en robótica, IoT e IA, director de un laboratorio creativo 3D, Software Engineer y creador de contenido sobre tecnología en redes sociales.`;
 
 const bioLong = `Dirijo el Laboratorio Creativo 3D, donde lidero proyectos que integran impresión 3D, IA, IoT y robótica. Es un laboratorio transversal a las facultades: no se limita a Tecnología Informática, sino que reúne disciplinas de toda la universidad.
 
 Tengo más de 7 años de experiencia desarrollando proyectos de software, en investigación y en educación.
 
-Como Full Stack Developer y Data Engineer, desarrollo plataformas web, sistemas IoT, pipelines de datos e inteligencia artificial. Me interesa especialmente la creación de proyectos propios y el emprendimiento tecnológico.
+Como Full Stack Developer y Software Engineer, desarrollo plataformas web, sistemas IoT, pipelines de datos e inteligencia artificial. Me interesa especialmente la creación de proyectos propios y el emprendimiento tecnológico.
 
 Además, soy docente universitario: formé a cientos de estudiantes en programación y ciencia de datos, y construí una comunidad de más de 120.000 seguidores con contenido sobre desarrollo, IoT y Python.
 
@@ -48,7 +48,7 @@ const expertise = [
 const quickFacts = [
   { label: "Dirige", value: "Laboratorio Creativo 3D" },
   { label: "Investiga", value: "Robótica, IoT e IA" },
-  { label: "Trabaja como", value: "Full Stack · Data Engineer" },
+  { label: "Trabaja como", value: "Full Stack · Software Engineer" },
   { label: "Comunidad", value: "+120k seguidores" },
 ];
 
@@ -85,7 +85,7 @@ export default function BioPage() {
                 Franco Balich
               </h1>
               <p className="text-zinc-500 text-base mb-8">
-                Full Stack Developer · Data Engineer · Doctorando en Informática
+                Full Stack Developer · Software Engineer · Doctorando en Informática
               </p>
               <p className="text-xl md:text-2xl font-light text-zinc-200 leading-snug mb-8">
                 {bioShort}
