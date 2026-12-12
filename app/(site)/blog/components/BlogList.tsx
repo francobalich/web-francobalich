@@ -64,7 +64,7 @@ function PostRow({ post }: { post: PostSummary }) {
           <h3 className="text-lg sm:text-xl font-semibold text-zinc-100 leading-snug group-hover:text-blue-300 transition-colors duration-200">
             {post.title}
           </h3>
-          <p className="hidden sm:block text-sm text-zinc-400 leading-relaxed line-clamp-2">
+          <p className="hidden sm:block max-w-2xl text-sm text-zinc-400 leading-relaxed line-clamp-2">
             {post.excerpt}
           </p>
         </div>
@@ -126,7 +126,7 @@ export default function BlogList({ posts }: { posts: PostSummary[] }) {
       {featured && <FeaturedPost post={featured} />}
 
       {rest.length > 0 && (
-        <section aria-label="Artículos" className="max-w-4xl">
+        <section aria-label="Artículos">
           {featured && (
             <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wider pb-2 border-b border-white/[0.06]">
               Más artículos
