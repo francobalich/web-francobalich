@@ -57,7 +57,54 @@ const AI_CHIP = [
   ".c.c.c.",
 ];
 const AUTOPILOT = 10; // segundos de superpoder
+const JUMP_SPEED = 150;
+const GRAVITY = 340; // subiendo
+const FALL_GRAVITY = 560; // bajando
+// Tiempo total en el aire de un salto: subida + caída desde la altura máxima.
+const AIR_TIME = JUMP_SPEED / GRAVITY + Math.sqrt((2 * (JUMP_SPEED ** 2 / (2 * GRAVITY))) / FALL_GRAVITY);
+// Fondo: cosas que cruzan el cielo (más tenues que el juego, para no confundir).
+const MOON = [
+  "..mmmm...",
+  ".mmmmmm..",
+  "mmmmm....",
+  "mmmm.....",
+  "mmmm.....",
+  "mmmm.....",
+  "mmmmm....",
+  ".mmmmmm..",
+  "..mmmm...",
+];
+const SATELLITE = [
+  "ppp.a.ppp",
+  "pppaaappp",
+  "ppp.a.ppp",
+];
+const ROCKET_A = [
+  "..w..",
+  ".www.",
+  ".wcw.",
+  ".www.",
+  ".www.",
+  "rwwwr",
+  "r.f.r",
+  "..o..",
+];
+const ROCKET_B = [...ROCKET_A.slice(0, 6), "r.o.r", "..f.."];
+const CAR = [
+  "......w....",
+  "....eeeee..",
+  ".eeeeeeeeee",
+  "eeeeeeeeeee",
+  ".nn.....nn.",
+];
 const COLORS: Record<string, string> = {
+  p: "#1e40af", // paneles solares
+  a: "#a1a1aa", // metal
+  f: "#f59e0b", // fuego
+  o: "#fde047", // fuego claro
+  m: "#e2e8f0", // luna
+  e: "#ef4444", // auto
+  n: "#3f3f46", // ruedas
   b: "#60a5fa", // cuerpo
   d: "#1d4ed8", // sombra
   w: "#ecfeff", // ojos
@@ -70,6 +117,8 @@ const COLORS: Record<string, string> = {
 
 type Sprite = string[];
 interface Thing { x: number; y: number; kind: "bug" | "chip" | "ai" }
+interface SkyObject { kind: "satellite" | "rocket" | "car"; x: number; y: number; vx: number; vy: number }
+interface Meteor { x: number; y: number; life: number }
 
 function drawSprite(ctx: CanvasRenderingContext2D, s: Sprite, x: number, y: number) {
   for (let r = 0; r < s.length; r++) {
@@ -112,6 +161,7 @@ export default function RobotGame({ onClose }: { onClose: () => void }) {
   // Tokens de IA que quedan, de 0 a 10 (para la barra del HUD), y el aviso al terminarse.
   const [tokens, setTokens] = useState(0);
   const [noTokens, setNoTokens] = useState(false);
+  const [aiOn, setAiOn] = useState(false); // aviso breve al agarrar el chip de IA
   // El componente solo corre en el navegador (ssr: false), así que localStorage está disponible.
   const [best, setBest] = useState(readBest);
   const input = useRef<() => void>(() => {});
@@ -152,6 +202,7 @@ export default function RobotGame({ onClose }: { onClose: () => void }) {
     let y = 0, vy = 0, onGround = true;
     let jumpBuffer = 0, coyote = 0;
     let autopilot = 0, shownAuto = 0;
+    let grace = 0; // invencibilidad extra al terminarse el superpoder
     // El audio se crea con el primer toque (los navegadores lo exigen así).
     const sound = () => (audio.current ??= new Chiptune(mutedRef.current));
     let speed = 0, dist = 0, chips = 0, frame = 0;
@@ -163,7 +214,7 @@ export default function RobotGame({ onClose }: { onClose: () => void }) {
 
     const reset = () => {
       y = ground() - ROBOT_A.length; vy = 0; onGround = true; jumpBuffer = 0; coyote = 0;
-      autopilot = 0; shownAuto = 0; setTokens(0); setNoTokens(false);
+      autopilot = 0; shownAuto = 0; grace = 0; setTokens(0); setNoTokens(false); setAiOn(false);
       speed = 55; dist = 0; chips = 0; things = []; nextSpawn = 40;
       shownScore = 0;
       setScore(0);
@@ -175,7 +226,7 @@ export default function RobotGame({ onClose }: { onClose: () => void }) {
     // Salta si puede; si no, el pedido queda guardado un instante (ver JUMP_BUFFER).
     const tryJump = () => {
       if (jumpBuffer > 0 && (onGround || coyote > 0)) {
-        vy = -118; onGround = false; coyote = 0; jumpBuffer = 0;
+        vy = -JUMP_SPEED; onGround = false; coyote = 0; jumpBuffer = 0;
         sound().jump();
       }
     };
@@ -207,7 +258,8 @@ export default function RobotGame({ onClose }: { onClose: () => void }) {
       speed = Math.min(130, speed + dt * 2.2);
       dist += speed * dt;
 
-      vy += 340 * dt;
+      // Sube con gravedad normal y cae más rápido: el salto se siente más ágil.
+      vy += (vy > 0 ? FALL_GRAVITY : GRAVITY) * dt;
       y += vy * dt;
       const floor = ground() - ROBOT_A.length;
       // Autopiloto: salta solo cuando un bug está a ~0,2 s (queda en el aire al cruzarlo).
@@ -219,11 +271,13 @@ export default function RobotGame({ onClose }: { onClose: () => void }) {
         const left = Math.max(0, Math.ceil((autopilot / AUTOPILOT) * 10));
         if (left !== shownAuto) setTokens((shownAuto = left));
         if (autopilot <= 0) {
+          grace = 1;
           setNoTokens(true);
           audio.current?.outOfTokens();
-          window.setTimeout(() => setNoTokens(false), 1600);
+          window.setTimeout(() => setNoTokens(false), 2200);
         }
       }
+      if (grace > 0) grace -= dt;
       jumpBuffer -= dt;
       if (y >= floor) { y = floor; vy = 0; onGround = true; coyote = COYOTE; }
       else { onGround = false; coyote -= dt; }
@@ -233,10 +287,13 @@ export default function RobotGame({ onClose }: { onClose: () => void }) {
       if (nextSpawn <= 0) {
         const lastX = things.length ? things[things.length - 1].x : 0;
         if (W + 10 - lastX > 26) {
-          if (Math.random() < 0.62) things.push({ x: W + 4, y: ground() - BUG.length, kind: "bug" });
+          // Entre dos bugs siempre hay lugar para aterrizar y volver a saltar.
+          const lastBug = [...things].reverse().find((t) => t.kind === "bug");
+          const bugFits = !lastBug || W + 4 - lastBug.x >= speed * AIR_TIME + 16;
+          if (bugFits && Math.random() < 0.62) things.push({ x: W + 4, y: ground() - BUG.length, kind: "bug" });
           else things.push({
             x: W + 4,
-            y: ground() - 14 - Math.random() * 26,
+            y: ground() - 14 - Math.random() * 22, // siempre al alcance del salto
             kind: autopilot <= 0 && !things.some((t) => t.kind === "ai") && Math.random() < 0.18 ? "ai" : "chip",
           });
         }
@@ -247,10 +304,19 @@ export default function RobotGame({ onClose }: { onClose: () => void }) {
 
       // Colisiones con un margen de un píxel, para que sea justo.
       for (const t of things) {
-        if (t.kind === "bug" && hit(x + 2, y + 2, 7, 9, t.x + 1, t.y + 1, 6, 5)) return gameOver();
+        if (t.kind === "bug" && hit(x + 2, y + 2, 7, 9, t.x + 1, t.y + 1, 6, 5)) {
+          // Con el superpoder (o justo después) el robot es invencible: el bug desaparece.
+          if (autopilot > 0 || grace > 0) {
+            t.x = -100;
+            chips++;
+            audio.current?.chip();
+          } else return gameOver();
+        }
         if (t.kind === "ai" && hit(x + 1, y, 9, 11, t.x, t.y, 7, 7)) {
           autopilot = AUTOPILOT;
           setNoTokens(false);
+          setAiOn(true);
+          window.setTimeout(() => setAiOn(false), 1400);
           audio.current?.powerUp();
           t.x = -100;
         }
@@ -264,6 +330,65 @@ export default function RobotGame({ onClose }: { onClose: () => void }) {
       if (s !== shownScore) setScore((shownScore = s)); // re-render solo si cambió el puntaje
     };
 
+    // Cielo: la luna cruza muy lento; cada tanto, un meteorito o un objeto que pasa.
+    let moonX = W * 0.65;
+    let meteors: Meteor[] = [];
+    let skyObject: SkyObject | null = null;
+    let nextMeteor = 2 + Math.random() * 3;
+    let nextObject = 4 + Math.random() * 4;
+    const skyBottom = () => ground() - 30;
+
+    const updateSky = (dt: number) => {
+      moonX -= dt * 1.6;
+      if (moonX < -12) moonX = W + 4;
+
+      nextMeteor -= dt;
+      if (nextMeteor <= 0) {
+        meteors.push({ x: W * (0.4 + Math.random() * 0.7), y: Math.random() * skyBottom() * 0.4, life: 1 });
+        nextMeteor = 3 + Math.random() * 5;
+      }
+      for (const m of meteors) { m.x -= 70 * dt; m.y += 32 * dt; m.life -= dt * 0.9; }
+      meteors = meteors.filter((m) => m.life > 0);
+
+      if (skyObject) {
+        skyObject.x += skyObject.vx * dt;
+        skyObject.y += skyObject.vy * dt;
+        if (skyObject.x < -16 || skyObject.x > W + 16 || skyObject.y < -14) skyObject = null;
+      } else if ((nextObject -= dt) <= 0) {
+        const roll = Math.random();
+        const top = skyBottom();
+        skyObject =
+          roll < 0.4 ? { kind: "satellite", x: -10, y: 6 + Math.random() * top * 0.4, vx: 9, vy: 0 }
+          : roll < 0.75 ? { kind: "rocket", x: 10 + Math.random() * (W - 30), y: top, vx: 3, vy: -14 }
+          : { kind: "car", x: W + 12, y: 8 + Math.random() * top * 0.4, vx: -7, vy: 0 };
+        nextObject = 5 + Math.random() * 6;
+      }
+    };
+
+    const drawSky = () => {
+      ctx.globalAlpha = 0.55;
+      drawSprite(ctx, MOON, moonX, Math.round(H * 0.1));
+      if (skyObject) {
+        const { kind, x: sx, y: sy } = skyObject;
+        if (kind === "satellite") {
+          drawSprite(ctx, SATELLITE, sx, sy);
+          if (Math.floor(frame / 20) % 2) { ctx.fillStyle = "#f43f5e"; ctx.fillRect(Math.round(sx) + 4, Math.round(sy) - 1, 1, 1); }
+        } else if (kind === "rocket") {
+          drawSprite(ctx, Math.floor(frame / 5) % 2 ? ROCKET_A : ROCKET_B, sx, sy);
+        } else {
+          drawSprite(ctx, CAR, sx, sy + Math.sin(frame / 25) * 1.5);
+        }
+      }
+      ctx.globalAlpha = 0.85;
+      for (const m of meteors) {
+        for (let i = 0; i < 6; i++) {
+          ctx.fillStyle = i === 0 ? "#ffffff" : `rgba(103,232,249,${(1 - i / 6) * m.life})`;
+          ctx.fillRect(Math.round(m.x + i * 2), Math.round(m.y - i), 1, 1);
+        }
+      }
+      ctx.globalAlpha = 1;
+    };
+
     const draw = () => {
       ctx.fillStyle = "#09090b";
       ctx.fillRect(0, 0, W, H);
@@ -273,6 +398,7 @@ export default function RobotGame({ onClose }: { onClose: () => void }) {
         ctx.fillStyle = s.s === 2 ? "#3b82f6" : "#27272a";
         ctx.fillRect(Math.round(sx), Math.round(s.y * (H - 30)), 1, 1);
       }
+      drawSky();
       // Piso: pista de circuito
       const g = ground();
       ctx.fillStyle = "#1e3a8a";
@@ -292,7 +418,8 @@ export default function RobotGame({ onClose }: { onClose: () => void }) {
         ctx.fillRect(Math.round(x) - 2, Math.round(y) - 2, 14, 15);
       }
       const legs = state === "playing" && onGround && Math.floor(frame / 6) % 2 === 1;
-      drawSprite(ctx, legs ? ROBOT_B : ROBOT_A, x, y);
+      const blink = grace > 0 && Math.floor(frame / 4) % 2 === 0; // titila en el segundo extra
+      if (!blink) drawSprite(ctx, legs ? ROBOT_B : ROBOT_A, x, y);
     };
 
     let raf = 0;
@@ -302,6 +429,7 @@ export default function RobotGame({ onClose }: { onClose: () => void }) {
       last = now;
       frame++;
       update(dt);
+      updateSky(dt);
       draw();
       raf = requestAnimationFrame(loop);
     };
@@ -365,15 +493,31 @@ export default function RobotGame({ onClose }: { onClose: () => void }) {
         )}
         <span className="text-zinc-500">REC {String(best).padStart(4, "0")}</span>
       </div>
-      {noTokens && (
-        <p
-          role="status"
-          className="absolute top-10 inset-x-3 text-center text-[10px] leading-snug text-zinc-200 pointer-events-none fade-up"
-        >
-          Te quedaste sin <span className="text-red-500 font-bold">tokens</span>.
-          <br />
-          ¡Volvé a controlar!
-        </p>
+      {/* Avisos grandes en el centro, donde está la mirada */}
+      {(noTokens || aiOn) && phase === "playing" && (
+        <div className="absolute inset-x-0 top-[30%] flex justify-center px-3 pointer-events-none">
+          <p
+            key={noTokens ? "sin" : "on"}
+            role="status"
+            className="fade-up rounded-xl bg-zinc-950/85 border border-white/10 px-4 py-3 text-center font-bold leading-snug shadow-lg"
+          >
+            {noTokens ? (
+              <>
+                <span className="block text-base sm:text-lg text-zinc-100">
+                  Te quedaste sin <span className="text-red-500">tokens</span>
+                </span>
+                <span className="block text-sm sm:text-base text-cyan-300">¡Volvé a controlar!</span>
+              </>
+            ) : (
+              <>
+                <span className="block text-base sm:text-lg text-cyan-300">¡SUPERPODER IA!</span>
+                <span className="block text-xs sm:text-sm font-medium text-zinc-300">
+                  Invencible y en piloto automático por {AUTOPILOT} segundos
+                </span>
+              </>
+            )}
+          </p>
+        </div>
       )}
       <button
         type="button"
