@@ -11,8 +11,8 @@ export const Posts: CollectionConfig = {
   hooks: {
     afterChange: [
       ({ doc }) => {
-        revalidatePath("/blog");
-        revalidatePath(`/blog/${doc.slug}`);
+        revalidatePath("/articles");
+        revalidatePath(`/articles/${doc.slug}`);
         revalidatePath("/");
       },
     ],

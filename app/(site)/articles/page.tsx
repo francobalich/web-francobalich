@@ -1,26 +1,18 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import Image from "next/image";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import GlassCard from "../components/ui/GlassCard";
-import Badge from "../components/ui/Badge";
+import BlogList from "./components/BlogList";
 import { getPayloadClient } from "@/lib/payload";
-import { formatDate } from "@/data/blog";
+import { toSummary } from "@/lib/posts";
 
 export const revalidate = 3600; // fallback: revalidar cada hora
 
 export const metadata: Metadata = {
-  title: "Blog - Franco Balich",
+  title: "Artículos - Franco Balich",
   description:
     "Artículos sobre desarrollo de software, IoT, datos y tecnología.",
 };
-
-function readingTime(content: object): number {
-  const text = JSON.stringify(content).replace(/<[^>]+>/g, "");
-  const words = text.split(/\s+/).filter(Boolean).length;
-  return Math.max(1, Math.round(words / 200));
-}
 
 export default async function BlogPage() {
   const payload = await getPayloadClient();
@@ -42,7 +34,7 @@ export default async function BlogPage() {
                 Contenido
               </p>
               <h1 className="text-5xl md:text-6xl font-bold text-zinc-100 tracking-tight">
-                Blog
+                Artículos
               </h1>
             </div>
 
@@ -66,7 +58,7 @@ export default async function BlogPage() {
                 </svg>
               </div>
               <p className="text-zinc-300 font-medium text-lg mb-2">
-                El blog está en camino
+                Los artículos están en camino
               </p>
               <p className="text-zinc-500 text-base leading-relaxed mb-6">
                 Mientras tanto, seguí mi contenido en Instagram y Twitch.
@@ -97,80 +89,27 @@ export default async function BlogPage() {
     );
   }
 
+  const summaries = posts.map(toSummary);
+
   return (
     <>
       <Navbar />
       <main className="pt-24 pb-24">
         <div className="max-w-6xl mx-auto px-6">
-          <div className="mb-16">
+          <header className="mb-10 max-w-2xl">
             <p className="text-blue-400 text-sm font-medium tracking-wider uppercase mb-2">
               Contenido
             </p>
-            <h1 className="text-5xl md:text-6xl font-bold text-zinc-100 tracking-tight">
-              Blog
+            <h1 className="text-5xl md:text-6xl font-bold text-zinc-100 tracking-tight mb-4">
+              Artículos
             </h1>
-          </div>
+            <p className="text-lg text-zinc-400 leading-relaxed">
+              Escribo sobre desarrollo de software, IA, cloud y tecnología, pensando en
+              quienes están empezando a programar.
+            </p>
+          </header>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {posts.map((post) => {
-              const coverUrl =
-                typeof post.coverImage === "object" && post.coverImage
-                  ? (post.coverImage as { url?: string }).url
-                  : null;
-              const tags = (post.tags ?? []).map((t: unknown) => (t as { tag: string }).tag);
-              const publishedAt = post.publishedAt as string | null;
-
-              return (
-                <Link key={post.id} href={`/blog/${post.slug}`} className="group">
-                  <GlassCard className="overflow-hidden h-full flex flex-col">
-                    <div className="h-56 bg-gradient-to-br from-blue-600/10 to-cyan-600/5 border-b border-white/[0.05] flex-shrink-0 relative overflow-hidden">
-                      {coverUrl ? (
-                        <Image
-                          src={coverUrl}
-                          alt={post.title}
-                          fill
-                          className="object-cover group-hover:scale-105 transition-transform duration-500"
-                          sizes="(max-width: 768px) 100vw, 50vw"
-                        />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center">
-                          <span className="text-zinc-700 text-sm">Sin imagen</span>
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="p-7 flex flex-col gap-4 flex-1">
-                      <div className="flex items-center gap-2 text-xs text-zinc-500">
-                        {publishedAt && (
-                          <>
-                            <time dateTime={publishedAt}>
-                              {formatDate(publishedAt)}
-                            </time>
-                            <span>·</span>
-                          </>
-                        )}
-                        <span>{readingTime(post.content as object)} min de lectura</span>
-                      </div>
-
-                      <h2 className="text-xl font-semibold text-zinc-100 group-hover:text-blue-300 transition-colors duration-200 leading-snug">
-                        {post.title}
-                      </h2>
-
-                      <p className="text-base text-zinc-400 leading-relaxed flex-1">
-                        {post.excerpt}
-                      </p>
-
-                      <div className="flex flex-wrap gap-1.5 pt-1">
-                        {tags.map((tag: string) => (
-                          <Badge key={tag}>{tag}</Badge>
-                        ))}
-                      </div>
-                    </div>
-                  </GlassCard>
-                </Link>
-              );
-            })}
-          </div>
+          <BlogList posts={summaries} />
         </div>
       </main>
       <Footer />
