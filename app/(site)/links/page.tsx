@@ -38,32 +38,38 @@ async function getLatestPost() {
   }
 }
 
+// Orden propio de /links (el footer y el Hero mantienen el orden de data/social.ts).
+const LINKS_ORDER = ["youtube", "twitch", "instagram", "discord", "linkedin", "aws", "tiktok", "x", "github"];
+const orderedSocials = [...socials].sort(
+  (a, b) => LINKS_ORDER.indexOf(a.icon) - LINKS_ORDER.indexOf(b.icon),
+);
+
 export default async function LinksPage() {
   const latest = await getLatestPost();
 
   return (
-    <main className="min-h-screen flex flex-col items-center px-6 py-16">
-      {/* Perfil */}
-      <div className="flex flex-col items-center gap-4 mb-6">
-        <div className="relative w-24 h-24 rounded-full overflow-hidden border border-blue-500/20 glow-blue">
+    <main className="min-h-screen flex flex-col items-center px-6 py-10">
+      {/* Perfil compacto: foto a la izquierda, texto a la derecha */}
+      <div className="w-full max-w-md flex items-center gap-4 mb-5">
+        <div className="relative w-[4.5rem] h-[4.5rem] shrink-0 rounded-full overflow-hidden border border-blue-500/20 glow-blue">
           <Image
             src="/images/profile/franco-balich-avatar.jpg"
             alt="Franco Balich"
             fill
             className="object-cover object-top"
-            sizes="96px"
+            sizes="72px"
             preload
           />
         </div>
-        <div className="text-center">
-          <h1 className="text-2xl font-bold text-zinc-100">Franco Balich</h1>
-          <p className="text-zinc-300 text-sm mt-1.5">Te ayudo a aprender sobre tecnología</p>
-          <p className="text-zinc-500 text-xs mt-1">Full Stack Developer · Data Engineer</p>
+        <div className="min-w-0">
+          <h1 className="text-xl font-bold text-zinc-100 leading-tight">Franco Balich</h1>
+          <p className="text-zinc-300 text-sm mt-1">Te ayudo a aprender sobre tecnología</p>
+          <p className="text-zinc-500 text-xs mt-0.5">Full Stack Developer · Data Engineer</p>
         </div>
       </div>
 
       {/* Fila de íconos */}
-      <SocialLinks size="sm" className="justify-center mb-8" />
+      <SocialLinks size="sm" className="w-full max-w-md justify-center mb-6" />
 
       <div className="w-full max-w-md flex flex-col gap-3">
         {/* Último artículo */}
@@ -91,20 +97,20 @@ export default async function LinksPage() {
         )}
 
         {/* Redes */}
-        {socials.map((social) => (
+        {orderedSocials.map((social) => (
           <a
             key={social.label}
             href={social.href}
             target="_blank"
             rel="noopener noreferrer"
-            className="grid grid-cols-[2rem_1fr_2rem] items-center px-4 py-3.5 rounded-2xl glass glass-hover text-zinc-300 hover:text-zinc-100 transition-all duration-200 group"
+            className="grid grid-cols-[2rem_1fr_2rem] items-center px-4 py-2.5 rounded-2xl glass glass-hover text-zinc-300 hover:text-zinc-100 transition-all duration-200 group"
           >
             <span className="text-zinc-400 group-hover:text-zinc-100 transition-colors">
               {socialIcons[social.icon]}
             </span>
             <span className="text-center">
-              <span className="block font-medium leading-tight">{social.label}</span>
-              <span className="block text-xs text-zinc-500 mt-0.5">{social.handle}</span>
+              <span className="block text-base font-semibold leading-tight">{social.label}</span>
+              <span className="block text-[11px] text-zinc-500">{social.handle}</span>
             </span>
             <span className="justify-self-end text-zinc-600 group-hover:text-zinc-400 transition-colors">
               <ArrowIcon />
@@ -135,7 +141,7 @@ export default async function LinksPage() {
         </Link>
       </div>
 
-      <p className="mt-12 text-xs text-zinc-700">francobalich.com</p>
+      <p className="mt-10 text-xs text-zinc-700">francobalich.com</p>
     </main>
   );
 }

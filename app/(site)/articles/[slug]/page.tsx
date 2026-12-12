@@ -13,6 +13,7 @@ import ShareBar from "../components/ShareBar";
 import ViewCount from "../components/ViewCount";
 import AudioPlayer from "../components/AudioPlayer";
 import SpeechPlayer from "../components/SpeechPlayer";
+import TranslateButton from "../components/TranslateButton";
 import { buildSpeechText, getArticleAudio } from "@/lib/audio";
 import { getViews, VIEWS_DISPLAY_THRESHOLD } from "@/lib/views";
 import { getCoverUrl, getTags, readingTime } from "@/lib/posts";
@@ -203,16 +204,21 @@ export default async function PostPage({ params }: Props) {
               </Link>
 
               <header className="mb-6">
-                {category && (
-                  <p className="text-blue-400 text-sm font-medium tracking-wider uppercase mb-4">
-                    {category}
-                  </p>
-                )}
-                <h1 className="text-4xl md:text-5xl font-bold text-zinc-100 leading-[1.1] tracking-tight mb-5">
+                <div className="flex items-center justify-between gap-4 mb-4 min-h-5">
+                  {category ? (
+                    <p data-translate className="text-blue-400 text-sm font-medium tracking-wider uppercase">
+                      {category}
+                    </p>
+                  ) : (
+                    <span />
+                  )}
+                  <TranslateButton />
+                </div>
+                <h1 data-translate className="text-3xl md:text-5xl font-bold text-zinc-100 leading-[1.15] md:leading-[1.1] tracking-tight mb-4 md:mb-5">
                   {post.title}
                 </h1>
                 {post.excerpt && (
-                  <p className="text-xl text-zinc-400 leading-relaxed mb-8">{post.excerpt}</p>
+                  <p data-translate className="text-lg md:text-xl text-zinc-400 leading-relaxed mb-6 md:mb-8">{post.excerpt}</p>
                 )}
 
                 <div className="flex items-center justify-between gap-4 py-4 border-y border-white/[0.06]">
@@ -242,16 +248,18 @@ export default async function PostPage({ params }: Props) {
                   seed={post.slug}
                   sizes="(max-width: 768px) 100vw, 720px"
                   preload
-                  className="aspect-[16/9] rounded-2xl border border-white/[0.06] mb-12"
+                  className="aspect-[16/9] rounded-2xl border border-white/[0.06] mb-8 md:mb-12"
                 />
               )}
 
               <article
                 id="article-body"
-                className="prose prose-lg prose-invert prose-zinc max-w-none
+                data-translate
+                className="prose prose-base md:prose-lg prose-invert prose-zinc max-w-none
                   prose-headings:font-bold prose-headings:text-zinc-100 prose-headings:tracking-tight prose-headings:scroll-mt-28
-                  prose-h2:mt-14 prose-h2:mb-5
-                  prose-p:text-zinc-300 prose-p:leading-8
+                  prose-h1:text-[1.75rem] md:prose-h1:text-4xl prose-h1:leading-tight
+                  prose-h2:mt-10 md:prose-h2:mt-14 prose-h2:mb-4 md:prose-h2:mb-5
+                  prose-p:text-zinc-300 prose-p:leading-7 md:prose-p:leading-8
                   prose-li:text-zinc-300
                   prose-a:text-blue-400 prose-a:no-underline hover:prose-a:underline
                   prose-strong:text-zinc-100

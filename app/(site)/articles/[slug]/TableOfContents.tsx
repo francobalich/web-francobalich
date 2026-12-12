@@ -31,7 +31,7 @@ export default function TableOfContents({ headings }: { headings: Heading[] }) {
   if (headings.length === 0) return null;
 
   return (
-    <nav aria-label="Índice del artículo" className="sticky top-28">
+    <nav data-translate aria-label="Índice del artículo" className="sticky top-28">
       <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-3">
         En este artículo
       </p>

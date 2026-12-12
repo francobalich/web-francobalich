@@ -22,5 +22,7 @@ jobs:
             cd ${{ secrets.EC2_APP_DIR }}
             git pull origin main
             npm ci
-            npm run build
-            pm2 restart franco --update-env
+            # El servidor tiene ~2 GB de RAM: el chequeo de tipos de next build lo deja sin memoria.
+            # Los tipos se verifican en local antes de mergear.
+            SKIP_TYPECHECK=true npm run build
+            pm2 restart franco-web --update-env
