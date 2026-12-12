@@ -53,10 +53,10 @@ export default function TalkList({ talks }: { talks: Talk[] }) {
         return (
           <li
             key={talk.id}
-            className="group grid grid-cols-[3.5rem_1fr] sm:grid-cols-[5rem_1fr_auto] gap-x-5 sm:gap-x-8 gap-y-2 py-6 border-b border-white/[0.06]"
+            className="group grid grid-cols-1 sm:grid-cols-[5rem_1fr_auto] gap-x-5 sm:gap-x-8 gap-y-3 py-6 border-b border-white/[0.06]"
           >
             {/* Fecha */}
-            <div className="flex flex-col leading-tight pt-0.5">
+            <div className="hidden sm:flex flex-col leading-tight pt-0.5">
               <span className="text-[11px] uppercase tracking-[0.18em] text-zinc-500">{month}</span>
               <span className="text-lg font-semibold text-zinc-300 tabular-nums">{year}</span>
             </div>
@@ -94,6 +94,9 @@ export default function TalkList({ talks }: { talks: Talk[] }) {
                       Próximo
                     </span>
                   )}
+                  <span className="sm:hidden text-zinc-500">
+                    {month} {year}
+                  </span>
                   <span className="text-blue-400">{roleLabel[talk.role]}</span>
                 </div>
                 <h3 className="text-base sm:text-lg font-semibold text-zinc-100 leading-snug">
@@ -117,7 +120,7 @@ export default function TalkList({ talks }: { talks: Talk[] }) {
             </div>
 
             {/* Links */}
-            <div className="col-start-2 sm:col-start-auto flex items-center gap-4 sm:justify-end">
+            <div className="pl-32 sm:pl-0 flex items-center gap-4 sm:justify-end">
               {talk.slidesUrl && <ExternalLink href={talk.slidesUrl}>Slides</ExternalLink>}
               {talk.videoUrl && <ExternalLink href={talk.videoUrl}>Video</ExternalLink>}
               {talk.eventUrl && <ExternalLink href={talk.eventUrl}>Evento</ExternalLink>}
