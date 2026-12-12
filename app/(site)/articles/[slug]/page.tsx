@@ -12,7 +12,8 @@ import ReadingProgress from "../components/ReadingProgress";
 import ShareBar from "../components/ShareBar";
 import ViewCount from "../components/ViewCount";
 import AudioPlayer from "../components/AudioPlayer";
-import { getArticleAudio } from "@/lib/audio";
+import SpeechPlayer from "../components/SpeechPlayer";
+import { buildSpeechText, getArticleAudio } from "@/lib/audio";
 import { getViews, VIEWS_DISPLAY_THRESHOLD } from "@/lib/views";
 import { getCoverUrl, getTags, readingTime } from "@/lib/posts";
 import { socials } from "@/data/social";
@@ -227,7 +228,12 @@ export default async function PostPage({ params }: Props) {
                 </div>
               </header>
 
-              {audio && <AudioPlayer src={audio.url} durationSeconds={audio.durationSeconds} />}
+              {/* Voz del navegador por defecto; si algún día hay MP3 de Polly, se usa ese. */}
+              {audio ? (
+                <AudioPlayer src={audio.url} durationSeconds={audio.durationSeconds} />
+              ) : (
+                <SpeechPlayer text={buildSpeechText(post as unknown as Parameters<typeof buildSpeechText>[0])} minutes={minutes} />
+              )}
 
               {coverUrl && (
                 <PostCover
