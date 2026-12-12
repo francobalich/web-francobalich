@@ -1,8 +1,8 @@
 import Link from "next/link";
 import SocialLinks from "./ui/SocialLinks";
+import CurrentYear from "./ui/CurrentYear";
 
 export default function Footer() {
-  const year = new Date().getFullYear();
 
   return (
     <footer className="border-t border-white/[0.06] py-12 mt-12">
@@ -11,7 +11,7 @@ export default function Footer() {
 
           <div className="flex flex-col items-center md:items-start gap-1">
             <span className="text-zinc-300 font-semibold">Franco Balich</span>
-            <span className="text-zinc-600 text-sm">© {year} Todos los derechos reservados.</span>
+            <span className="text-zinc-600 text-sm">© <CurrentYear /> Todos los derechos reservados.</span>
           </div>
 
           <SocialLinks size="sm" />

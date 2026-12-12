@@ -1,8 +1,8 @@
 import Link from "next/link";
-import Image from "next/image";
 import GlassCard from "./ui/GlassCard";
 import Badge from "./ui/Badge";
 import FadeIn from "./ui/FadeIn";
+import PostCover from "../articles/components/PostCover";
 import { getPayloadClient } from "@/lib/payload";
 import { formatDate } from "@/data/blog";
 
@@ -18,14 +18,14 @@ export default async function BlogPreview() {
 
   if (posts.length === 0) {
     return (
-      <section id="blog" className="py-24">
+      <section id="articles" className="py-24">
         <div className="max-w-6xl mx-auto px-6">
           <FadeIn className="mb-12">
             <p className="text-blue-400 text-sm font-medium tracking-wider uppercase mb-2">
               Contenido
             </p>
             <h2 className="text-4xl md:text-5xl font-bold text-zinc-100 tracking-tight">
-              Blog
+              Artículos
             </h2>
           </FadeIn>
 
@@ -36,7 +36,7 @@ export default async function BlogPreview() {
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 7.5h1.5m-1.5 3h1.5m-7.5 3h7.5m-7.5 3h7.5m3-9h3.375c.621 0 1.125.504 1.125 1.125V18a2.25 2.25 0 0 1-2.25 2.25M16.5 7.5V18a2.25 2.25 0 0 0 2.25 2.25M16.5 7.5V4.875c0-.621-.504-1.125-1.125-1.125H4.125C3.504 3.75 3 4.254 3 4.875V18a2.25 2.25 0 0 0 2.25 2.25h13.5M6 7.5h3v3H6v-3Z" />
               </svg>
             </div>
-            <p className="text-zinc-300 font-medium text-lg mb-2">El blog está en camino</p>
+            <p className="text-zinc-300 font-medium text-lg mb-2">Los artículos están en camino</p>
             <p className="text-zinc-500 text-base leading-relaxed mb-6">
               Mientras tanto, seguí mi contenido en Instagram y Twitch.
             </p>
@@ -66,7 +66,7 @@ export default async function BlogPreview() {
   }
 
   return (
-    <section id="blog" className="py-24">
+    <section id="articles" className="py-24">
       <div className="max-w-6xl mx-auto px-6">
         <FadeIn className="flex items-end justify-between mb-12">
           <div>
@@ -74,11 +74,11 @@ export default async function BlogPreview() {
               Contenido
             </p>
             <h2 className="text-4xl md:text-5xl font-bold text-zinc-100 tracking-tight">
-              Blog
+              Artículos
             </h2>
           </div>
           <Link
-            href="/blog"
+            href="/articles"
             className="hidden sm:flex items-center gap-2 text-sm text-zinc-500 hover:text-zinc-300 transition-colors duration-200"
           >
             Ver todos
@@ -99,23 +99,17 @@ export default async function BlogPreview() {
 
             return (
               <FadeIn key={post.id} delay={i * 100}>
-              <Link href={`/blog/${post.slug}`} className="group h-full block">
+              <Link href={`/articles/${post.slug}`} className="group h-full block">
                 <GlassCard className="overflow-hidden h-full flex flex-col">
-                  <div className="h-44 bg-gradient-to-br from-blue-600/10 to-cyan-600/5 border-b border-white/[0.05] flex-shrink-0 relative overflow-hidden">
-                    {coverUrl ? (
-                      <Image
-                        src={coverUrl}
-                        alt={post.title}
-                        fill
-                        className="object-cover group-hover:scale-105 transition-transform duration-500"
-                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center">
-                        <span className="text-zinc-700 text-sm">Sin imagen</span>
-                      </div>
-                    )}
-                  </div>
+                  <PostCover
+                    src={coverUrl ?? null}
+                    alt={post.title}
+                    seed={post.slug}
+                    label={tags[0]}
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    zoomOnHover
+                    className="h-44 flex-shrink-0 border-b border-white/[0.05]"
+                  />
 
                   <div className="p-6 flex flex-col gap-3 flex-1">
                     {publishedAt && (

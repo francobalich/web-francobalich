@@ -1,6 +1,7 @@
 import type { CollectionConfig } from "payload";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
 import { revalidatePath } from "next/cache";
+import { generateArticleAudio } from "../lib/audio";
 
 export const Posts: CollectionConfig = {
   slug: "posts",
@@ -10,10 +11,19 @@ export const Posts: CollectionConfig = {
   },
   hooks: {
     afterChange: [
-      ({ doc }) => {
-        revalidatePath("/blog");
-        revalidatePath(`/blog/${doc.slug}`);
+      ({ doc, req }) => {
+        revalidatePath("/articles");
+        revalidatePath(`/articles/${doc.slug}`);
         revalidatePath("/");
+
+        // El audio se genera en segundo plano para no demorar el guardado en el admin.
+        void generateArticleAudio(req.payload, doc).then(() => {
+          try {
+            revalidatePath(`/articles/${doc.slug}`);
+          } catch {
+            // fuera de un request de Next (por ejemplo, un script) no hay caché que invalidar
+          }
+        });
       },
     ],
   },
