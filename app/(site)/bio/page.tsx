@@ -75,7 +75,7 @@ export default function BioPage() {
   return (
     <>
       <Navbar />
-      <main className="pt-28 pb-24">
+      <main id="contenido" className="pt-28 pb-24">
         <div className="max-w-5xl mx-auto px-6 flex flex-col gap-20 md:gap-24">
 
           {/* ── Presentación: texto a la izquierda, retrato a la derecha ── */}

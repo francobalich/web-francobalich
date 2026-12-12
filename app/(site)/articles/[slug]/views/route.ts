@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getPayloadClient } from "@/lib/payload";
-import { incrementViews } from "@/lib/views";
+import { getViews, incrementViews } from "@/lib/views";
+import { getAdminUser } from "@/lib/admin";
 
 const BOT_UA = /bot|crawl|spider|slurp|preview|facebookexternalhit|embedly|whatsapp|telegram|discord|headless|lighthouse/i;
 
@@ -28,4 +29,24 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
   } catch {
     return NextResponse.json({ counted: false }, { status: 503 });
   }
+}
+
+/** GET /articles/[slug]/views — vistas exactas, solo para el administrador logueado. */
+export async function GET(request: Request, { params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const user = await getAdminUser(request.headers);
+  if (!user) return NextResponse.json({ admin: false }, { status: 401, headers: { "Cache-Control": "no-store" } });
+
+  const payload = await getPayloadClient();
+  const { docs } = await payload.find({
+    collection: "posts",
+    where: { slug: { equals: slug } },
+    limit: 1,
+    depth: 0,
+    select: { slug: true },
+  });
+  return NextResponse.json(
+    { admin: true, views: await getViews(slug), editUrl: docs[0] ? `/admin/collections/posts/${docs[0].id}` : null },
+    { headers: { "Cache-Control": "no-store" } }
+  );
 }

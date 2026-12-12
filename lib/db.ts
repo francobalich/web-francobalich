@@ -19,7 +19,30 @@ const TABLES = `
     duration_seconds integer,
     updated_at timestamptz NOT NULL DEFAULT now()
   );
+  CREATE TABLE IF NOT EXISTS article_views_daily (
+    slug text NOT NULL,
+    day date NOT NULL,
+    views integer NOT NULL DEFAULT 0,
+    PRIMARY KEY (slug, day)
+  );
+  CREATE TABLE IF NOT EXISTS agent_keys (
+    id serial PRIMARY KEY,
+    name text NOT NULL,
+    key_hash text NOT NULL UNIQUE,
+    prefix text NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    last_used_at timestamptz,
+    revoked_at timestamptz
+  );
+  CREATE TABLE IF NOT EXISTS agent_drafts (
+    post_id text PRIMARY KEY,
+    key_id integer NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now()
+  );
 `;
+
+/** Día calendario en Argentina, para agrupar las vistas por día. */
+export const TODAY_AR = "(now() AT TIME ZONE 'America/Argentina/Buenos_Aires')::date";
 
 let ready: Promise<Pool> | null = null;
 

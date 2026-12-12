@@ -48,7 +48,7 @@ export default async function LinksPage() {
   const latest = await getLatestPost();
 
   return (
-    <main className="min-h-screen flex flex-col items-center px-6 py-10">
+    <main id="contenido" className="min-h-screen flex flex-col items-center px-6 py-10">
       {/* Perfil compacto: foto a la izquierda, texto a la derecha */}
       <div className="w-full max-w-md flex items-center gap-4 mb-5">
         <div className="relative w-[4.5rem] h-[4.5rem] shrink-0 rounded-full overflow-hidden border border-blue-500/20 glow-blue">

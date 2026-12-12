@@ -2,6 +2,9 @@ import SocialLinks from "./ui/SocialLinks";
 import Link from "next/link";
 import Image from "next/image";
 import FadeIn from "./ui/FadeIn";
+import HeroNetwork from "./ui/HeroNetwork";
+import RotatingWord from "./ui/RotatingWord";
+import CountUp from "./ui/CountUp";
 
 const stats = [
   { label: "Director de", value: "Lab Creativo 3D" },
@@ -12,14 +15,15 @@ const stats = [
 
 export default function Hero() {
   return (
-    <section id="hero" className="relative flex items-center pt-16 overflow-hidden">
+    <section id="hero" className="relative isolate flex items-center pt-16 overflow-hidden">
+      <HeroNetwork />
       <div className="max-w-6xl mx-auto px-6 w-full pt-10 pb-12 md:pt-16 md:pb-16">
 
         {/* Descriptor */}
         <FadeIn instant delay={0} className="flex items-center gap-4 mb-8 md:mb-10">
           <span className="h-px w-10 bg-blue-500 flex-shrink-0" />
           <span className="text-sm md:text-base text-blue-400 font-medium tracking-widest uppercase">
-            Software Engineer · Investigador · Docente · Creador de contenido
+            <RotatingWord words={["Software Engineer", "Investigador", "Docente", "Creador de contenido"]} />
           </span>
         </FadeIn>
 
@@ -99,7 +103,7 @@ export default function Hero() {
                 {stat.label}
               </span>
               <span className="text-zinc-200 font-medium text-base md:text-lg">
-                {stat.value}
+                {/^[+~]?\d/.test(stat.value) ? <CountUp value={stat.value} /> : stat.value}
               </span>
             </div>
           ))}

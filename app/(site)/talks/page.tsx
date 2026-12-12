@@ -20,7 +20,7 @@ export default function TalksPage() {
   return (
     <>
       <Navbar />
-      <main className="pt-24 pb-24">
+      <main id="contenido" className="pt-24 pb-24">
         <div className="max-w-6xl mx-auto px-6">
           <div className="mb-16">
             <p className="text-cyan-400 text-sm font-medium tracking-wider uppercase mb-2">

@@ -99,6 +99,7 @@ export default async function BlogPreview() {
                   src={featured.coverUrl}
                   alt={featured.title}
                   seed={featured.slug}
+                  morph
                   label={featured.category}
                   sizes="(max-width: 1024px) 100vw, 640px"
                   zoomOnHover
@@ -142,6 +143,7 @@ export default async function BlogPreview() {
                       src={post.coverUrl}
                       alt={post.title}
                       seed={post.slug}
+                      morph
                       sizes="128px"
                       zoomOnHover
                       className="w-24 h-24 sm:w-32 sm:h-24 rounded-xl border border-white/[0.06]"
