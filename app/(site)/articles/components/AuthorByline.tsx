@@ -6,10 +6,12 @@ interface AuthorBylineProps {
   publishedAt: string | null;
   updatedAt?: string | null;
   readingTime: number;
+  /** Contador de vistas (se renderiza al final de la línea de datos). */
+  extra?: React.ReactNode;
 }
 
 /** Firma del artículo estilo Medium: foto, nombre, fecha y tiempo de lectura. */
-export default function AuthorByline({ publishedAt, updatedAt, readingTime }: AuthorBylineProps) {
+export default function AuthorByline({ publishedAt, updatedAt, readingTime, extra }: AuthorBylineProps) {
   const wasUpdated =
     publishedAt &&
     updatedAt &&
@@ -49,6 +51,7 @@ export default function AuthorByline({ publishedAt, updatedAt, readingTime }: Au
               </span>
             </>
           )}
+          {extra}
         </div>
       </div>
     </div>
