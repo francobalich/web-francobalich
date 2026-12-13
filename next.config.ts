@@ -4,6 +4,10 @@ import { withPayload } from "@payloadcms/next/withPayload";
 const nextConfig: NextConfig = {
   // En el servidor (poca RAM) el deploy compila con SKIP_TYPECHECK=true; en local se chequea normal.
   typescript: { ignoreBuildErrors: process.env.SKIP_TYPECHECK === "true" },
+  images: {
+    // Miniaturas de los videos de las charlas: pasan por el optimizador (el visitante no se conecta a YouTube).
+    remotePatterns: [{ protocol: "https", hostname: "i.ytimg.com", pathname: "/vi/**" }],
+  },
   experimental: {
     // Transiciones suaves entre páginas (React <ViewTransition>); sin soporte, navega como siempre.
     viewTransition: true,

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist } from "next/font/google";
 import CookieConsent from "./components/CookieConsent";
 import Spotlight from "./components/ui/Spotlight";
+import ConsoleGreeting from "./components/easter-eggs/ConsoleGreeting";
 import "../globals.css";
 
 const geist = Geist({
@@ -55,6 +56,7 @@ export default function RootLayout({
         </div>
         {children}
         <Spotlight />
+        <ConsoleGreeting />
         {process.env.NEXT_PUBLIC_GA_ID && (
           <CookieConsent gaId={process.env.NEXT_PUBLIC_GA_ID} />
         )}
