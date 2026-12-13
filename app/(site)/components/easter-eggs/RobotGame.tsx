@@ -57,7 +57,51 @@ const AI_CHIP = [
   "ccccccc",
   ".c.c.c.",
 ];
+// Drone de spam: vuela alto. Se pasa por abajo (sin saltar o con un saltito).
+const DRONE_A = [
+  "aaa.aaa",
+  "...v...",
+  ".vvvvv.",
+  "vvwvwvv",
+  ".v...v.",
+];
+const DRONE_B = [".a...a.", ...DRONE_A.slice(1)];
+// Vida extra
+const HEART = [
+  ".hh.hh.",
+  "hhhhhhh",
+  "hhhhhhh",
+  ".hhhhh.",
+  "..hhh..",
+  "...h...",
+];
 const AUTOPILOT = 10; // segundos de superpoder
+const MAX_LIVES = 3;
+const HURT_GRACE = 1.5; // s de invencibilidad después de perder una vida
+// Salto variable: al soltar, la subida se corta (pero nunca antes de MIN_HOP px).
+const JUMP_CUT = 60;
+const MIN_HOP = 7;
+// El drone queda a esta altura sobre el piso: un saltito pasa por debajo, un salto alto choca.
+const DRONE_LIFT = 38;
+
+// Niveles: la carrera de un desarrollador. Cada uno sube la velocidad máxima y suma obstáculos.
+const LEVELS = [
+  { name: "Trainee", min: 0, cap: 80, tip: "" },
+  { name: "Junior", min: 250, cap: 95, tip: "Ahora va más rápido" },
+  { name: "Semi Senior", min: 600, cap: 110, tip: "Llegan los drones de spam: no saltes debajo de ellos" },
+  { name: "Senior", min: 1200, cap: 125, tip: "Bug con drone encima: pasá con un toque corto" },
+  { name: "Tech Lead", min: 2000, cap: 140, tip: "Velocidad máxima… casi" },
+  { name: "CTO", min: 3500, cap: 155, tip: "Ya no tenés a quién reportarle 😎" },
+];
+const levelFor = (score: number) => LEVELS.reduce((lvl, l, i) => (score >= l.min ? i : lvl), 0);
+
+type Tone = "cyan" | "red" | "amber";
+interface Banner { id: number; title: string; sub: string; tone: Tone }
+const TONES: Record<Tone, string> = {
+  cyan: "border-cyan-400 shadow-[0_0_32px_rgba(34,211,238,0.45)] [&>span:first-child]:text-cyan-300",
+  red: "border-red-500 shadow-[0_0_32px_rgba(239,68,68,0.45)] [&>span:first-child]:text-red-500",
+  amber: "border-amber-400 shadow-[0_0_32px_rgba(251,191,36,0.45)] [&>span:first-child]:text-amber-300",
+};
 const JUMP_SPEED = 150;
 const GRAVITY = 340; // subiendo
 const FALL_GRAVITY = 560; // bajando
@@ -113,11 +157,13 @@ const COLORS: Record<string, string> = {
   r: "#f43f5e", // bug
   k: "#0f172a", // detalles oscuros
   g: "#34d399", // chip
+  v: "#c084fc", // drone
+  h: "#fb7185", // corazón
   y: "#fde047", // núcleo del chip
 };
 
 type Sprite = string[];
-interface Thing { x: number; y: number; kind: "bug" | "chip" | "ai" }
+interface Thing { x: number; y: number; kind: "bug" | "drone" | "chip" | "ai" | "life" }
 interface SkyObject { kind: "satellite" | "rocket" | "car"; x: number; y: number; vx: number; vy: number }
 interface Meteor { x: number; y: number; life: number }
 
@@ -161,11 +207,14 @@ export default function RobotGame({ onClose }: { onClose: () => void }) {
   const [score, setScore] = useState(0);
   // Tokens de IA que quedan, de 0 a 10 (para la barra del HUD), y el aviso al terminarse.
   const [tokens, setTokens] = useState(0);
-  const [noTokens, setNoTokens] = useState(false);
-  const [aiOn, setAiOn] = useState(false); // aviso breve al agarrar el chip de IA
+  // Cartel grande del centro (superpoder, sin tokens, ascenso de nivel)
+  const [banner, setBanner] = useState<Banner | null>(null);
+  const [lives, setLives] = useState(MAX_LIVES);
+  const [level, setLevel] = useState(0);
   // El componente solo corre en el navegador (ssr: false), así que localStorage está disponible.
   const [best, setBest] = useState(readBest);
   const input = useRef<() => void>(() => {});
+  const release = useRef<() => void>(() => {});
   const [muted, setMuted] = useState(readMuted);
   const mutedRef = useRef(muted);
   const audio = useRef<Chiptune | null>(null);
@@ -228,7 +277,15 @@ export default function RobotGame({ onClose }: { onClose: () => void }) {
     let y = 0, vy = 0, onGround = true;
     let jumpBuffer = 0, coyote = 0;
     let autopilot = 0, shownAuto = 0;
-    let grace = 0; // invencibilidad extra al terminarse el superpoder
+    let grace = 0; // invencibilidad: al terminarse el superpoder o al perder una vida
+    let holding = false, cutPending = false; // salto variable
+    let livesLeft = MAX_LIVES, lvl = 0, flash = 0;
+    let bannerTimer = 0, bannerId = 0;
+    const showBanner = (title: string, sub: string, tone: Tone, ms: number) => {
+      window.clearTimeout(bannerTimer);
+      setBanner({ id: ++bannerId, title, sub, tone });
+      bannerTimer = window.setTimeout(() => setBanner(null), ms);
+    };
     // El audio se crea con el primer toque (los navegadores lo exigen así).
     const sound = () => (audio.current ??= new Chiptune(mutedRef.current));
     let speed = 0, dist = 0, chips = 0, frame = 0;
@@ -240,7 +297,10 @@ export default function RobotGame({ onClose }: { onClose: () => void }) {
 
     const reset = () => {
       y = ground() - ROBOT_A.length; vy = 0; onGround = true; jumpBuffer = 0; coyote = 0;
-      autopilot = 0; shownAuto = 0; grace = 0; setTokens(0); setNoTokens(false); setAiOn(false);
+      autopilot = 0; shownAuto = 0; grace = 0; setTokens(0);
+      window.clearTimeout(bannerTimer); setBanner(null);
+      cutPending = false; livesLeft = MAX_LIVES; lvl = 0; flash = 0;
+      setLives(MAX_LIVES); setLevel(0);
       speed = 55; dist = 0; chips = 0; things = []; nextSpawn = 40;
       shownScore = 0;
       setScore(0);
@@ -253,11 +313,14 @@ export default function RobotGame({ onClose }: { onClose: () => void }) {
     const tryJump = () => {
       if (jumpBuffer > 0 && (onGround || coyote > 0)) {
         vy = -JUMP_SPEED; onGround = false; coyote = 0; jumpBuffer = 0;
+        // Si ya soltaste (toque corto o salto guardado), será un saltito. El autopiloto salta alto.
+        cutPending = !holding && autopilot <= 0;
         sound().jump();
       }
     };
 
     const jump = () => {
+      holding = true;
       const a = sound();
       if (state === "ready") { state = "playing"; setPhase("playing"); a.start(); }
       if (state === "over") { reset(); state = "playing"; setPhase("playing"); a.start(); return; }
@@ -265,9 +328,15 @@ export default function RobotGame({ onClose }: { onClose: () => void }) {
       tryJump();
     };
     input.current = jump;
+    release.current = () => {
+      holding = false;
+      if (vy < 0) cutPending = true;
+    };
 
     const gameOver = () => {
       state = "over";
+      window.clearTimeout(bannerTimer);
+      setBanner(null);
       audio.current?.stop();
       audio.current?.hit();
       const s = total();
@@ -281,13 +350,20 @@ export default function RobotGame({ onClose }: { onClose: () => void }) {
 
     const update = (dt: number) => {
       if (state !== "playing") return;
-      speed = Math.min(130, speed + dt * 2.2);
+      speed = Math.min(LEVELS[lvl].cap, speed + dt * 2.2);
       dist += speed * dt;
 
       // Sube con gravedad normal y cae más rápido: el salto se siente más ágil.
       vy += (vy > 0 ? FALL_GRAVITY : GRAVITY) * dt;
       y += vy * dt;
       const floor = ground() - ROBOT_A.length;
+      // Salto variable: al soltar, corta la subida (una vez superada la altura mínima).
+      if (cutPending && vy < 0 && floor - y >= MIN_HOP) {
+        vy = Math.max(vy, -JUMP_CUT);
+        cutPending = false;
+      }
+      if (vy >= 0) cutPending = false;
+      if (flash > 0) flash -= dt;
       // Autopiloto: salta solo cuando un bug está a ~0,2 s (queda en el aire al cruzarlo).
       if (autopilot > 0) {
         autopilot -= dt;
@@ -298,9 +374,8 @@ export default function RobotGame({ onClose }: { onClose: () => void }) {
         if (left !== shownAuto) setTokens((shownAuto = left));
         if (autopilot <= 0) {
           grace = 1;
-          setNoTokens(true);
+          showBanner("Te quedaste sin tokens", "¡Volvé a controlar!", "red", 2200);
           audio.current?.outOfTokens();
-          window.setTimeout(() => setNoTokens(false), 2200);
         }
       }
       if (grace > 0) grace -= dt;
@@ -313,17 +388,31 @@ export default function RobotGame({ onClose }: { onClose: () => void }) {
       if (nextSpawn <= 0) {
         const lastX = things.length ? things[things.length - 1].x : 0;
         if (W + 10 - lastX > 26) {
-          // Entre dos bugs siempre hay lugar para aterrizar y volver a saltar.
-          const lastBug = [...things].reverse().find((t) => t.kind === "bug");
-          const bugFits = !lastBug || W + 4 - lastBug.x >= speed * AIR_TIME + 16;
-          if (bugFits && Math.random() < 0.62) things.push({ x: W + 4, y: ground() - BUG.length, kind: "bug" });
-          else things.push({
-            x: W + 4,
-            y: ground() - 14 - Math.random() * 22, // siempre al alcance del salto
-            kind: autopilot <= 0 && !things.some((t) => t.kind === "ai") && Math.random() < 0.18 ? "ai" : "chip",
-          });
+          // Entre dos obstáculos siempre hay lugar para aterrizar y volver a saltar.
+          const lastObstacle = [...things].reverse().find((t) => t.kind === "bug" || t.kind === "drone");
+          const fits = !lastObstacle || W + 4 - lastObstacle.x >= speed * AIR_TIME + 16;
+          const roll = Math.random();
+          const bugY = ground() - BUG.length;
+          const droneY = ground() - DRONE_LIFT;
+          if (fits && lvl >= 3 && roll < 0.22) {
+            // Combo: bug abajo y drone arriba → hay que pasar con un saltito.
+            things.push({ x: W + 4, y: bugY, kind: "bug" }, { x: W + 4, y: droneY, kind: "drone" });
+          } else if (fits && lvl >= 2 && roll < 0.38) {
+            things.push({ x: W + 4, y: droneY, kind: "drone" });
+          } else if (fits && roll < 0.6 + lvl * 0.03) {
+            things.push({ x: W + 4, y: bugY, kind: "bug" });
+          } else {
+            const freeAi = autopilot <= 0 && !things.some((t) => t.kind === "ai");
+            const freeLife = livesLeft < MAX_LIVES && !things.some((t) => t.kind === "life");
+            const r = Math.random();
+            things.push({
+              x: W + 4,
+              y: ground() - 14 - Math.random() * 22, // siempre al alcance del salto
+              kind: freeLife && r < 0.07 ? "life" : freeAi && r < 0.22 ? "ai" : "chip",
+            });
+          }
         }
-        nextSpawn = 34 + Math.random() * 60;
+        nextSpawn = 34 + Math.random() * (60 - lvl * 5);
       }
       for (const t of things) {
         t.x -= speed * dt;
@@ -338,19 +427,32 @@ export default function RobotGame({ onClose }: { onClose: () => void }) {
 
       // Colisiones con un margen de un píxel, para que sea justo.
       for (const t of things) {
-        if (t.kind === "bug" && hit(x + 2, y + 2, 7, 9, t.x + 1, t.y + 1, 6, 5)) {
-          // Con el superpoder (o justo después) el robot es invencible: el bug desaparece.
-          if (autopilot > 0 || grace > 0) {
-            t.x = -100;
+        const hitsBug = t.kind === "bug" && hit(x + 2, y + 2, 7, 9, t.x + 1, t.y + 1, 6, 5);
+        const hitsDrone = t.kind === "drone" && hit(x + 2, y + 2, 7, 9, t.x + 1, t.y + 1, 5, 4);
+        if (hitsBug || hitsDrone) {
+          t.x = -100;
+          if (autopilot > 0) {
+            // Con el superpoder el robot es invencible y rompe lo que toca (suma puntos).
             chips++;
             audio.current?.chip();
-          } else return gameOver();
+          } else if (grace <= 0) {
+            livesLeft--;
+            setLives(livesLeft);
+            if (livesLeft <= 0) return gameOver();
+            grace = HURT_GRACE;
+            flash = 0.15;
+            audio.current?.hit();
+          }
+        }
+        if (t.kind === "life" && hit(x + 1, y, 9, 11, t.x, t.y, 7, 6)) {
+          livesLeft = Math.min(MAX_LIVES, livesLeft + 1);
+          setLives(livesLeft);
+          audio.current?.powerUp();
+          t.x = -100;
         }
         if (t.kind === "ai" && hit(x + 1, y, 9, 11, t.x, t.y, 7, 7)) {
           autopilot = AUTOPILOT;
-          setNoTokens(false);
-          setAiOn(true);
-          window.setTimeout(() => setAiOn(false), 1400);
+          showBanner("¡SUPERPODER IA!", `Invencible y en piloto automático por ${AUTOPILOT} segundos`, "cyan", 1600);
           audio.current?.powerUp();
           t.x = -100;
         }
@@ -362,6 +464,13 @@ export default function RobotGame({ onClose }: { onClose: () => void }) {
       }
       const s = total();
       if (s !== shownScore) setScore((shownScore = s)); // re-render solo si cambió el puntaje
+      const nextLvl = levelFor(s);
+      if (nextLvl > lvl) {
+        lvl = nextLvl;
+        setLevel(lvl);
+        showBanner(`¡Ascendiste a ${LEVELS[lvl].name}!`, LEVELS[lvl].tip, "amber", 2400);
+        audio.current?.powerUp();
+      }
     };
 
     // Cielo: la luna cruza muy lento; cada tanto, un meteorito o un objeto que pasa.
@@ -443,8 +552,14 @@ export default function RobotGame({ onClose }: { onClose: () => void }) {
         ctx.fillRect(i + 3, g + 9, 1, 1);
       }
       for (const t of things) {
-        if (t.kind === "ai" && Math.floor(frame / 8) % 2) continue; // titila
-        drawSprite(ctx, t.kind === "bug" ? BUG : t.kind === "ai" ? AI_CHIP : CHIP, t.x, t.y);
+        if ((t.kind === "ai" || t.kind === "life") && Math.floor(frame / 8) % 2) continue; // titilan
+        const sprite =
+          t.kind === "bug" ? BUG
+          : t.kind === "drone" ? (Math.floor(frame / 3) % 2 ? DRONE_A : DRONE_B)
+          : t.kind === "ai" ? AI_CHIP
+          : t.kind === "life" ? HEART
+          : CHIP;
+        drawSprite(ctx, sprite, t.x, t.y);
       }
       // Con autopiloto, un halo cian alrededor del robot
       if (autopilot > 0) {
@@ -454,6 +569,11 @@ export default function RobotGame({ onClose }: { onClose: () => void }) {
       const legs = state === "playing" && onGround && Math.floor(frame / 6) % 2 === 1;
       const blink = grace > 0 && Math.floor(frame / 4) % 2 === 0; // titila en el segundo extra
       if (!blink) drawSprite(ctx, legs ? ROBOT_B : ROBOT_A, x, y);
+      // Destello rojo al perder una vida
+      if (flash > 0) {
+        ctx.fillStyle = "rgba(239,68,68,0.25)";
+        ctx.fillRect(0, 0, W, H);
+      }
     };
 
     let raf = 0;
@@ -484,10 +604,14 @@ export default function RobotGame({ onClose }: { onClose: () => void }) {
       if (e.key.toLowerCase() === "f" && !e.metaKey && !e.ctrlKey) return setFs((v) => !v);
       if (e.key === " " || e.key === "ArrowUp" || e.key.toLowerCase() === "w") {
         e.preventDefault(); // que la barra espaciadora no baje la página
-        jump();
+        if (!e.repeat) jump(); // mantener apretado = salto alto, no saltos en cadena
       }
     };
+    const onKeyUp = (e: KeyboardEvent) => {
+      if (e.key === " " || e.key === "ArrowUp" || e.key.toLowerCase() === "w") release.current();
+    };
     window.addEventListener("keydown", onKey);
+    window.addEventListener("keyup", onKeyUp);
 
     return () => {
       cancelAnimationFrame(raf);
@@ -496,6 +620,8 @@ export default function RobotGame({ onClose }: { onClose: () => void }) {
       ro.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("keydown", onKey);
+      window.removeEventListener("keyup", onKeyUp);
+      window.clearTimeout(bannerTimer);
     };
   }, [onClose]);
 
@@ -522,6 +648,9 @@ export default function RobotGame({ onClose }: { onClose: () => void }) {
         e.preventDefault();
         input.current();
       }}
+      onPointerUp={() => release.current()}
+      onPointerCancel={() => release.current()}
+      onPointerLeave={() => release.current()}
       role="application"
       aria-label="Juego Robot Runner. Saltá con espacio, flecha arriba o tocando la pantalla. F para agrandar, Escape para salir."
     >
@@ -545,30 +674,25 @@ export default function RobotGame({ onClose }: { onClose: () => void }) {
         )}
         <span className="text-zinc-500">REC {String(best).padStart(4, "0")}</span>
       </div>
+      <div className="absolute top-8 left-3 flex items-center gap-2 text-[11px] tracking-widest pointer-events-none">
+        <span className="text-sm leading-none" aria-label={`${lives} vidas`}>
+          {Array.from({ length: MAX_LIVES }, (_, i) => (
+            <span key={i} className={i < lives ? "text-rose-400" : "text-zinc-700"}>♥</span>
+          ))}
+        </span>
+        <span className="text-amber-300/90 uppercase">{LEVELS[level].name}</span>
+      </div>
       {/* Avisos grandes en el centro, donde está la mirada */}
-      {(noTokens || aiOn) && phase === "playing" && (
+      {banner && phase === "playing" && (
         <div className="absolute inset-x-0 top-[30%] flex justify-center px-3 pointer-events-none">
           <p
-            key={noTokens ? "sin" : "on"}
+            key={banner.id}
             role="status"
-            className={`fade-up rounded-2xl bg-zinc-950 border-2 px-5 py-4 text-center font-bold leading-tight ${
-              noTokens
-                ? "border-red-500 shadow-[0_0_32px_rgba(239,68,68,0.45)]"
-                : "border-cyan-400 shadow-[0_0_32px_rgba(34,211,238,0.45)]"
-            }`}
+            className={`fade-up rounded-2xl bg-zinc-950 border-2 px-5 py-4 text-center font-bold leading-tight ${TONES[banner.tone]}`}
           >
-            {noTokens ? (
-              <>
-                <span className="block text-xl sm:text-2xl text-red-500">Te quedaste sin tokens</span>
-                <span className="block mt-1 text-base sm:text-lg text-zinc-100">¡Volvé a controlar!</span>
-              </>
-            ) : (
-              <>
-                <span className="block text-xl sm:text-2xl text-cyan-300">¡SUPERPODER IA!</span>
-                <span className="block mt-1 text-sm sm:text-base font-medium text-zinc-200">
-                  Invencible y en piloto automático por {AUTOPILOT} segundos
-                </span>
-              </>
+            <span className="block text-xl sm:text-2xl">{banner.title}</span>
+            {banner.sub && (
+              <span className="block mt-1 text-sm sm:text-base font-medium text-zinc-200">{banner.sub}</span>
             )}
           </p>
         </div>
@@ -614,9 +738,12 @@ export default function RobotGame({ onClose }: { onClose: () => void }) {
           <p className="text-zinc-100 text-lg font-bold">
             {phase === "ready" ? "Robot Runner" : `${score} puntos`}
           </p>
+          {phase === "over" && (
+            <p className="text-amber-300 text-sm">Llegaste a {LEVELS[level].name}</p>
+          )}
           <p className="text-zinc-400 text-xs leading-relaxed whitespace-pre-line">
             {phase === "ready"
-              ? "Saltá los bugs y juntá chips.\nEl chip de IA titila: te da un superpoder.\nEspacio, ↑ o tocá para jugar."
+              ? "Saltá los bugs y juntá chips. Tenés 3 vidas.\nToque corto: saltito · Mantené: salto alto.\nEl chip de IA titila: te da un superpoder.\nEspacio, ↑ o tocá para jugar."
               : score >= best && score > 0
                 ? "¡Nuevo récord! Tocá para reintentar."
                 : "Tocá o apretá espacio para reintentar."}
