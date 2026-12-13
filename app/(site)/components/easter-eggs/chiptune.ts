@@ -4,6 +4,8 @@
  * para la melodía y una onda triangular para el bajo, como las consolas viejas.
  */
 
+import { playEvenInSilentMode } from "@/lib/audioSession";
+
 const NOTE: Record<string, number> = {};
 ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"].forEach((n, i) => {
   for (let o = 1; o <= 7; o++) NOTE[`${n}${o}`] = 440 * Math.pow(2, (i - 9 + (o - 4) * 12) / 12);
@@ -32,6 +34,7 @@ export class Chiptune {
 
   constructor(muted: boolean) {
     const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    playEvenInSilentMode();
     this.ctx = new AC();
     this.master = this.ctx.createGain();
     this.muted = muted;
@@ -158,6 +161,20 @@ export class Chiptune {
 
   resume() {
     void this.ctx.resume();
+  }
+
+  /**
+   * Safari en iPhone solo habilita el audio al levantar el dedo (no al apoyarlo).
+   * Se llama en cada pointerup/tecla: reanuda el contexto y reproduce un buffer mudo,
+   * el truco clásico para destrabar el audio en iOS.
+   */
+  unlock() {
+    if (this.ctx.state === "running") return;
+    void this.ctx.resume();
+    const src = this.ctx.createBufferSource();
+    src.buffer = this.ctx.createBuffer(1, 1, 22050);
+    src.connect(this.ctx.destination);
+    src.start(0);
   }
 
   close() {

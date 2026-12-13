@@ -383,6 +383,7 @@ export default function RobotGame({ onClose }: { onClose: () => void }) {
     };
     input.current = jump;
     release.current = () => {
+      sound().unlock(); // iPhone: el audio se habilita al levantar el dedo
       holding = false;
       if (vy < 0) cutPending = true;
     };
