@@ -1,8 +1,8 @@
 import type { CollectionConfig } from "payload";
-import { lexicalEditor } from "@payloadcms/richtext-lexical";
 import { revalidatePath } from "next/cache";
 import { generateArticleAudio } from "../lib/audio";
 import { ARTICLE_TYPES } from "../lib/articleTypes";
+import { postEditor } from "../lib/editor";
 
 export const Posts: CollectionConfig = {
   slug: "posts",
@@ -80,7 +80,7 @@ export const Posts: CollectionConfig = {
     {
       name: "content",
       type: "richText",
-      editor: lexicalEditor({}),
+      editor: postEditor,
       required: true,
     },
     {
