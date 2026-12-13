@@ -199,3 +199,10 @@ body {
   .glass-hover::after { display: none; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
+
+/* ── Modo desarrollador (easter egg del Hero) ── */
+.devmode-on { display: none; }
+[data-devmode="on"] .devmode-off { display: none; }
+[data-devmode="on"] .devmode-on { display: inline; color: #22d3ee; }
+[data-devmode="on"] .hero-network { opacity: 0; transition: opacity 0.5s ease; }
+.hero-network { transition: opacity 0.5s ease; }
