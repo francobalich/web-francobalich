@@ -57,15 +57,31 @@ const AI_CHIP = [
   "ccccccc",
   ".c.c.c.",
 ];
-// Drone de spam: vuela alto. Se pasa por abajo (sin saltar o con un saltito).
+// Drone de spam: un cuadricóptero que vuela alto. Se pasa por abajo (sin saltar o con un saltito).
 const DRONE_A = [
-  "aaa.aaa",
-  "...v...",
-  ".vvvvv.",
-  "vvwvwvv",
-  ".v...v.",
+  "aaa.....aaa",
+  ".a.......a.",
+  ".vv.....vv.",
+  "..vvvvvvv..",
+  "...vwvwv...",
+  "..vvvvvvv..",
+  ".vv.....vv.",
 ];
-const DRONE_B = [".a...a.", ...DRONE_A.slice(1)];
+const DRONE_B = [".a.......a.", "aaa.....aaa", ...DRONE_A.slice(2)];
+// Bug pesado: más grande, oscuro y con un robot enemigo arriba. Pide salto alto.
+const BIG_BUG = [
+  ".....rr.....",
+  "...xxxxxx...",
+  "...xrxxrx...",
+  "...xxxxxx...",
+  "....x..x....",
+  ".qqqqqqqqqq.",
+  "qqkqqqqqqkqq",
+  "qqqqqqqqqqqq",
+  "qqqqqqqqqqqq",
+  ".qqqqqqqqqq.",
+  "q.q.q..q.q.q",
+];
 // Vida extra
 const HEART = [
   ".hh.hh.",
@@ -81,14 +97,15 @@ const HURT_GRACE = 1.5; // s de invencibilidad después de perder una vida
 // Salto variable: al soltar, la subida se corta (pero nunca antes de MIN_HOP px).
 const JUMP_CUT = 60;
 const MIN_HOP = 7;
-// El drone queda a esta altura sobre el piso: un saltito pasa por debajo, un salto alto choca.
-const DRONE_LIFT = 38;
+// Altura de la parte de abajo del drone sobre el piso: un saltito pasa por debajo,
+// un salto alto choca. Varía un poco entre drones.
+const DRONE_BOTTOM = 33;
 
 // Niveles: la carrera de un desarrollador. Cada uno sube la velocidad máxima y suma obstáculos.
 const LEVELS = [
-  { name: "Trainee", min: 0, cap: 80, tip: "" },
-  { name: "Junior", min: 250, cap: 95, tip: "Ahora va más rápido" },
-  { name: "Semi Senior", min: 600, cap: 110, tip: "Llegan los drones de spam: no saltes debajo de ellos" },
+  { name: "Trainee", min: 0, cap: 88, tip: "" },
+  { name: "Junior", min: 250, cap: 100, tip: "Ojo con el bug pesado: conviene salto alto" },
+  { name: "Semi Senior", min: 600, cap: 112, tip: "Llegan los drones de spam: no saltes debajo de ellos" },
   { name: "Senior", min: 1200, cap: 125, tip: "Bug con drone encima: pasá con un toque corto" },
   { name: "Tech Lead", min: 2000, cap: 140, tip: "Velocidad máxima… casi" },
   { name: "CTO", min: 3500, cap: 155, tip: "Ya no tenés a quién reportarle 😎" },
@@ -159,11 +176,13 @@ const COLORS: Record<string, string> = {
   g: "#34d399", // chip
   v: "#c084fc", // drone
   h: "#fb7185", // corazón
+  q: "#9f1239", // bug pesado
+  x: "#52525b", // robot enemigo
   y: "#fde047", // núcleo del chip
 };
 
 type Sprite = string[];
-interface Thing { x: number; y: number; kind: "bug" | "drone" | "chip" | "ai" | "life" }
+interface Thing { x: number; y: number; kind: "bug" | "big" | "drone" | "chip" | "ai" | "life" }
 interface SkyObject { kind: "satellite" | "rocket" | "car"; x: number; y: number; vx: number; vy: number }
 interface Meteor { x: number; y: number; life: number }
 
@@ -301,7 +320,7 @@ export default function RobotGame({ onClose }: { onClose: () => void }) {
       window.clearTimeout(bannerTimer); setBanner(null);
       cutPending = false; livesLeft = MAX_LIVES; lvl = 0; flash = 0;
       setLives(MAX_LIVES); setLevel(0);
-      speed = 55; dist = 0; chips = 0; things = []; nextSpawn = 40;
+      speed = 72; dist = 0; chips = 0; things = []; nextSpawn = 40;
       shownScore = 0;
       setScore(0);
     };
@@ -367,7 +386,7 @@ export default function RobotGame({ onClose }: { onClose: () => void }) {
       // Autopiloto: salta solo cuando un bug está a ~0,2 s (queda en el aire al cruzarlo).
       if (autopilot > 0) {
         autopilot -= dt;
-        const next = things.find((t) => t.kind === "bug" && t.x + 1 >= x + 2);
+        const next = things.find((t) => (t.kind === "bug" || t.kind === "big") && t.x + 1 >= x + 2);
         const gap = next ? next.x + 1 - (x + 9) : Infinity;
         if (onGround && gap <= speed * 0.2 && gap > 0) jumpBuffer = JUMP_BUFFER;
         const left = Math.max(0, Math.ceil((autopilot / AUTOPILOT) * 10));
@@ -389,17 +408,24 @@ export default function RobotGame({ onClose }: { onClose: () => void }) {
         const lastX = things.length ? things[things.length - 1].x : 0;
         if (W + 10 - lastX > 26) {
           // Entre dos obstáculos siempre hay lugar para aterrizar y volver a saltar.
-          const lastObstacle = [...things].reverse().find((t) => t.kind === "bug" || t.kind === "drone");
-          const fits = !lastObstacle || W + 4 - lastObstacle.x >= speed * AIR_TIME + 16;
+          const lastObstacle = [...things].reverse().find((t) => t.kind === "bug" || t.kind === "big" || t.kind === "drone");
+          const gap = lastObstacle ? W + 4 - lastObstacle.x : Infinity;
+          const minGap = speed * AIR_TIME + 16;
+          const fits = gap >= minGap;
           const roll = Math.random();
           const bugY = ground() - BUG.length;
-          const droneY = ground() - DRONE_LIFT;
-          if (fits && lvl >= 3 && roll < 0.22) {
-            // Combo: bug abajo y drone arriba → hay que pasar con un saltito.
-            things.push({ x: W + 4, y: bugY, kind: "bug" }, { x: W + 4, y: droneY, kind: "drone" });
-          } else if (fits && lvl >= 2 && roll < 0.38) {
-            things.push({ x: W + 4, y: droneY, kind: "drone" });
-          } else if (fits && roll < 0.6 + lvl * 0.03) {
+          const droneY = () => ground() - DRONE_BOTTOM - Math.random() * 4 - DRONE_A.length;
+          if (fits && lvl >= 3 && roll < 0.2) {
+            // Combo: bug abajo y drone arriba (un poco corrido) → hay que pasar con un saltito.
+            things.push(
+              { x: W + 4, y: bugY, kind: "bug" },
+              { x: W + 4 + (Math.random() * 8 - 4), y: droneY(), kind: "drone" },
+            );
+          } else if (fits && lvl >= 2 && roll < 0.36) {
+            things.push({ x: W + 4, y: droneY(), kind: "drone" });
+          } else if (gap >= minGap + 10 && lvl >= 1 && roll < 0.36 + lvl * 0.03) {
+            things.push({ x: W + 4, y: ground() - BIG_BUG.length, kind: "big" });
+          } else if (fits && roll < 0.62 + lvl * 0.03) {
             things.push({ x: W + 4, y: bugY, kind: "bug" });
           } else {
             const freeAi = autopilot <= 0 && !things.some((t) => t.kind === "ai");
@@ -408,11 +434,16 @@ export default function RobotGame({ onClose }: { onClose: () => void }) {
             things.push({
               x: W + 4,
               y: ground() - 14 - Math.random() * 22, // siempre al alcance del salto
-              kind: freeLife && r < 0.07 ? "life" : freeAi && r < 0.22 ? "ai" : "chip",
+              kind: freeLife && r < 0.035 ? "life" : freeAi && r < 0.2 ? "ai" : "chip",
             });
           }
         }
-        nextSpawn = 34 + Math.random() * (60 - lvl * 5);
+        // Ritmo irregular: a veces seguidos, a veces un respiro largo.
+        const rhythm = Math.random();
+        nextSpawn =
+          rhythm < 0.3 ? 18 + Math.random() * 16
+          : rhythm < 0.8 ? 38 + Math.random() * (55 - lvl * 5)
+          : 100 + Math.random() * 90;
       }
       for (const t of things) {
         t.x -= speed * dt;
@@ -428,8 +459,9 @@ export default function RobotGame({ onClose }: { onClose: () => void }) {
       // Colisiones con un margen de un píxel, para que sea justo.
       for (const t of things) {
         const hitsBug = t.kind === "bug" && hit(x + 2, y + 2, 7, 9, t.x + 1, t.y + 1, 6, 5);
-        const hitsDrone = t.kind === "drone" && hit(x + 2, y + 2, 7, 9, t.x + 1, t.y + 1, 5, 4);
-        if (hitsBug || hitsDrone) {
+        const hitsBig = t.kind === "big" && hit(x + 2, y + 2, 7, 9, t.x + 1, t.y + 1, 10, 10);
+        const hitsDrone = t.kind === "drone" && hit(x + 2, y + 2, 7, 9, t.x + 1, t.y + 2, 9, DRONE_A.length - 2);
+        if (hitsBug || hitsBig || hitsDrone) {
           t.x = -100;
           if (autopilot > 0) {
             // Con el superpoder el robot es invencible y rompe lo que toca (suma puntos).
@@ -555,6 +587,7 @@ export default function RobotGame({ onClose }: { onClose: () => void }) {
         if ((t.kind === "ai" || t.kind === "life") && Math.floor(frame / 8) % 2) continue; // titilan
         const sprite =
           t.kind === "bug" ? BUG
+          : t.kind === "big" ? BIG_BUG
           : t.kind === "drone" ? (Math.floor(frame / 3) % 2 ? DRONE_A : DRONE_B)
           : t.kind === "ai" ? AI_CHIP
           : t.kind === "life" ? HEART
@@ -586,7 +619,10 @@ export default function RobotGame({ onClose }: { onClose: () => void }) {
       updateSky(dt);
       // Si cambió el tamaño (al agrandar o achicar), el robot y los bugs siguen pegados al piso.
       if (onGround) y = ground() - ROBOT_A.length;
-      for (const t of things) if (t.kind === "bug") t.y = ground() - BUG.length;
+      for (const t of things) {
+        if (t.kind === "bug") t.y = ground() - BUG.length;
+        if (t.kind === "big") t.y = ground() - BIG_BUG.length;
+      }
       draw();
       raf = requestAnimationFrame(loop);
     };
