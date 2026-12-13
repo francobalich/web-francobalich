@@ -139,6 +139,13 @@ export class Chiptune {
     this.tone(NOTE.A5, t + 0.09, 0.14, "pulse", 0.35);
   }
 
+  /** Disparo láser de un drone: barrido rápido hacia abajo. */
+  laser() {
+    const t = this.ctx.currentTime;
+    const osc = this.tone(1400, t, 0.12, "square", 0.25);
+    osc.frequency.exponentialRampToValueAtTime(300, t + 0.11);
+  }
+
   hit() {
     const t = this.ctx.currentTime;
     const osc = this.tone(220, t, 0.35, "sawtooth", 0.4);
