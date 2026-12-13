@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { playEvenInSilentMode } from "@/lib/audioSession";
 
 const SPEEDS = [1, 1.25, 1.5, 0.75];
 
@@ -39,6 +40,7 @@ export default function AudioPlayer({ src, durationSeconds }: { src: string; dur
     const a = audioRef.current;
     if (!a) return;
     if (a.paused) {
+      playEvenInSilentMode();
       await a.play().catch(() => {});
       setPlaying(!a.paused);
     } else {

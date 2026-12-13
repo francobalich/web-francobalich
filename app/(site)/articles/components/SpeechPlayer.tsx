@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { playEvenInSilentMode } from "@/lib/audioSession";
 
 const SPEEDS = [1, 1.25, 1.5, 0.75];
 const PREFERRED_LANGS = ["es-AR", "es-US", "es-419", "es-MX", "es-ES"];
@@ -122,6 +123,7 @@ export default function SpeechPlayer({ text, minutes }: { text: string; minutes:
       genRef.current++;
       window.speechSynthesis.cancel();
     } else {
+      playEvenInSilentMode();
       playingRef.current = true;
       setPlaying(true);
       speakFrom(index);

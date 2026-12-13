@@ -1,5 +1,6 @@
 import { convertMarkdownToLexical, editorConfigFactory } from "@payloadcms/richtext-lexical";
 import { getPayloadClient } from "@/lib/payload";
+import { normalizeCodeFences, postEditorFeatures } from "@/lib/editor";
 import { ARTICLE_TYPES, isArticleType, type ArticleType } from "@/lib/articleTypes";
 
 /** Campos que un agente puede mandar. El estado nunca se acepta: siempre queda en borrador. */
@@ -75,8 +76,9 @@ export function cleanDraft(input: DraftInput, requireAll: boolean): { data?: Cle
 
 export async function markdownToContent(markdown: string) {
   const payload = await getPayloadClient();
-  const editorConfig = await editorConfigFactory.default({ config: payload.config });
-  return convertMarkdownToLexical({ editorConfig, markdown });
+  // Mismas features que el campo "content" de los artículos (incluye bloques de código).
+  const editorConfig = await editorConfigFactory.fromFeatures({ config: payload.config, features: postEditorFeatures });
+  return convertMarkdownToLexical({ editorConfig, markdown: normalizeCodeFences(markdown) });
 }
 
 /** Slug libre: si ya existe, agrega -2, -3… */
