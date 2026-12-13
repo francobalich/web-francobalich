@@ -24,6 +24,7 @@ import { formatDate } from "@/data/blog";
 import { convertLexicalToHTML } from "@payloadcms/richtext-lexical/html";
 import type { SerializedEditorState, SerializedLexicalNode } from "@payloadcms/richtext-lexical/lexical";
 import { highlightCodeBlocks } from "@/lib/highlight";
+import { shikiLang } from "@/lib/editor";
 
 export const revalidate = 3600;
 
@@ -141,6 +142,14 @@ export default async function PostPage({ params }: Props) {
           .replace(/</g, "&lt;")
           .replace(/>/g, "&gt;");
         return `<pre><code class="language-${lang}">${escaped}</code></pre>`;
+      },
+      // Bloque de código del editor (CodeBlock de Payload)
+      blocks: {
+        Code: ({ node }: { node: unknown }) => {
+          const { code = "", language } = (node as { fields: { code?: string; language?: string } }).fields;
+          const escaped = code.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+          return `<pre><code class="language-${shikiLang(language)}">${escaped}</code></pre>`;
+        },
       },
     }),
   });

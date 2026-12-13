@@ -1,6 +1,5 @@
 import { buildConfig } from "payload";
 import { postgresAdapter } from "@payloadcms/db-postgres";
-import { lexicalEditor } from "@payloadcms/richtext-lexical";
 import { s3Storage } from "@payloadcms/storage-s3";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -10,6 +9,7 @@ import { Media } from "./collections/Media";
 import { Users } from "./collections/Users";
 import { Talks } from "./collections/Talks";
 import { Projects } from "./collections/Projects";
+import { postEditor } from "./lib/editor";
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
@@ -22,7 +22,7 @@ export default buildConfig({
     },
   },
   collections: [Posts, Talks, Projects, Media, Users],
-  editor: lexicalEditor({}),
+  editor: postEditor,
   secret: process.env.PAYLOAD_SECRET || "",
   typescript: {
     outputFile: path.resolve(dirname, "payload-types.ts"),
